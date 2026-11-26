@@ -1,370 +1,207 @@
-<!DOCTYPE html>
-<html lang="en">
-
+<!doctype html>
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>One-Way Calendar</title>
-  <meta name="referrer" content="no-referrer" />
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fonts -->
-  <link
-    href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Inter:wght@300;400;500&display=swap"
-    rel="stylesheet">
-
-  <!-- React & ReactDOM (UMD for static usage) -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-
-  <!-- Babel Standalone for in-browser JSX compilation -->
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="OWSPACE Archive 单向历演示，支持窗口自适应和墨水屏简洁模式。">
+  <title>OWSPACE Archive · 日历演示</title>
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f3f4f6;
-    }
+    :root{color-scheme:light;--bg:#eef0f2;--paper:#fdfbf7;--ink:#242724;--muted:#5e665f;--line:#c9cec9;--surface:#fbfcfb}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;color:var(--ink);background:var(--bg)}body{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}[hidden]{display:none!important}a{color:inherit;text-underline-offset:3px}button,input{font:inherit;color:inherit}button,a,input{touch-action:manipulation}button{min-height:44px;border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:5px;cursor:pointer}button:hover{background:#e3e7e2}button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:white}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #466d54;outline-offset:3px}
+    .topbar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 18px;border-bottom:1px solid var(--line);background:var(--surface)}.brand{font-size:14px;font-weight:600;text-decoration:none}.mode{min-height:38px;font-size:13px;padding:6px 11px}.stage{flex:1 1 0;min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:24px 16px 12px;overflow:hidden}.paper{margin:0;position:relative;flex:none;width:var(--page-width,200px);height:var(--page-height,280px);background:#fff;border-radius:2px;box-shadow:0 8px 30px #0002,0 1px 3px #0002}.paper::before{content:"";position:absolute;left:2%;right:2%;bottom:-6px;height:6px;background:#fafaf8;border:1px solid #ddd;border-top:0;z-index:-1}.rings{position:absolute;inset:0;z-index:20;pointer-events:none;font-size:min(16px,calc(var(--page-width,448px) * .035714))}.rings i{position:absolute;top:0;width:1em;height:1em;border-radius:50%;background:#1f2937;box-shadow:inset 0 2px 4px #000c;border-bottom:1px solid #4b556380}.rings i:first-child{left:calc(33.333% + 10px);transform:translateX(-50%)}.rings i:last-child{left:calc(66.667% - 10px);transform:translateX(-50%)}.rings i::before{content:"";position:absolute;top:-2.75em;left:50%;margin-left:-.25em;width:.5em;height:3em;border-radius:.25em;background:linear-gradient(to bottom,#d1d5db,#f9fafb 48%,#9ca3af);box-shadow:0 3px 6px #0003,0 0 0 1px #9ca3af80;z-index:1}.paper{display:flex;flex-direction:column;transition:none;animation:paper-arrive .35s ease both}.paper::after{content:"";position:absolute;left:3%;right:3%;bottom:-11px;height:5px;background:#fff;border:1px solid #ddd;border-top:0;z-index:-2;transform:rotate(-.4deg)}.paper-head{flex:none;height:calc(var(--page-width,200px) * .10714);border-bottom:2px dashed #dfe3e6}.image-frame{position:relative;flex:1;min-height:0;padding:0}.page-image{display:block;width:100%;height:100%;object-fit:contain;border-radius:2px}.page-image.ready{animation:image-arrive .3s ease}.loading::before{content:"";display:block;width:24px;height:24px;border:2px solid #c6cdc8;border-top-color:#354b3d;border-radius:50%;margin:0 auto 14px;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@keyframes image-arrive{from{opacity:0}to{opacity:1}}@keyframes paper-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center}.state>div{max-width:290px}.state p{margin:0 0 12px}.state .hint{font-size:13px;color:var(--muted)}.toolbar{flex:none;background:var(--surface);border-top:1px solid var(--line);padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:10px}.toolbar input{width:154px;min-width:0;min-height:44px;padding:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:5px;font-variant-numeric:tabular-nums}.toolbar button{white-space:nowrap}.day-button{width:46px;padding:6px;font-size:24px;line-height:1}.today{font-size:14px}.attribution{flex:none;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0;padding:3px 14px 7px;background:var(--surface);font-size:11px;color:var(--muted)}.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    body[data-mode="eink"]{--bg:#fff;--paper:#fff;--ink:#000;--muted:#222;--line:#000;--surface:#fff}body[data-mode="eink"] .paper{box-shadow:none;border-radius:0}body[data-mode="eink"] .paper::before,body[data-mode="eink"] .paper::after,body[data-mode="eink"] .rings,body[data-mode="eink"] .paper-head,body[data-mode="eink"] .image-frame::before,body[data-mode="eink"] .loading::before{display:none}body[data-mode="eink"] .image-frame{padding:0}body[data-mode="eink"] .page-image{filter:grayscale(1);border-radius:0}body[data-mode="eink"] button,body[data-mode="eink"] input{border-radius:0}body[data-mode="eink"] .stage{padding:8px}body[data-mode="eink"] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}body[data-mode="eink"] button:hover{background:#fff;color:#000}body[data-mode="eink"] button[aria-pressed="true"]{background:#000;color:#fff}
+    @media(max-width:380px){.topbar{padding:6px 10px;gap:8px}.brand{font-size:13px}.toolbar{gap:6px;padding:7px 8px}.toolbar input{width:140px}.toolbar .today{padding:8px}.day-button{width:42px}.attribution{font-size:10px;gap:4px}}
+    @media(max-height:500px) and (min-width:600px){.topbar{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);background:none;border:0;pointer-events:none;z-index:2}.topbar>*{pointer-events:auto}.stage{padding-top:24px}.toolbar{padding:5px 14px}.attribution{padding-bottom:3px}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    @media(print){.topbar,.toolbar,.attribution{display:none}html,body{height:100%;background:white}.stage{padding:0}.paper{box-shadow:none}.rings,.paper::before{display:none}.page-image{filter:grayscale(1)}}
 
-    .serif {
-      font-family: 'Noto Serif SC', serif;
-    }
+    .stage{padding-top:52px;padding-bottom:76px}
+    .controls-dock{position:fixed;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);height:76px;z-index:50;pointer-events:none}
+    .bottom-hotspot{position:absolute;bottom:0;left:0;right:0;height:28px;pointer-events:auto}
+    .dock-toggle{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:96px;height:44px;min-height:44px;border:0;background:transparent!important;pointer-events:auto;z-index:1;display:flex;align-items:center;justify-content:center}
+    .dock-toggle::after{content:"";width:32px;height:4px;background:#6c756c;border-radius:2px;opacity:.55}
+    .controls-dock .toolbar{position:absolute;left:0;right:0;bottom:0;min-height:64px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px);transition:opacity .15s ease,transform .15s ease,visibility .15s;z-index:2}
+    body[data-controls="open"] .toolbar{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+    body[data-controls="open"] .dock-toggle{visibility:hidden}
+    .tap-nav{display:none;position:absolute;top:0;bottom:0;width:30%;min-height:0;border:0;border-radius:0!important;box-shadow:none;background:transparent!important;padding:0;z-index:5;cursor:pointer}
+    .tap-nav.prev{left:0}.tap-nav.next{right:0}.tap-nav:focus-visible{outline:2px solid currentColor;outline-offset:-10px}
+    body[data-mode="eink"] .tap-nav{display:block}
+    @media(pointer:coarse){.tap-nav{display:block}}
+    @media(hover:hover) and (pointer:fine){.dock-toggle{opacity:0}.dock-toggle:focus-visible{opacity:1}}
+    body[data-mode="eink"] .dock-toggle::after{background:#000;opacity:1}
+    @media print{.controls-dock,.tap-nav{display:none}}
 
-    /* Custom scrollbar hiding */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    .perspective-1000 {
-      perspective: 1000px;
+    /* Fit directly to the stage content box, including changes caused by
+       media queries or browser chrome, without waiting for JS resize events. */
+    @supports (container-type:size) and (width:1cqw){
+      .stage{container-type:size}
+      .paper{container-type:inline-size;width:min(100cqw,calc(100cqh * var(--paper-ratio,.635)));height:auto;aspect-ratio:var(--paper-ratio,.635)}
+      .paper-head{height:10.714cqw}
+      .rings{font-size:min(16px,3.5714cqw)}
     }
   </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0"
-  }
-}
-</script>
 </head>
-
 <body>
-  <div id="root"></div>
-
-  <script type="text/babel" data-type="module" data-presets="react,typescript">
-    import React, { useState, useEffect, useCallback } from 'react';
-    import { createRoot } from 'react-dom/client';
-    import { Loader2, RefreshCw, AlertCircle, ChevronLeft, ChevronRight, Calendar as CalendarIcon, Undo } from 'lucide-react';
-
-    // --- Constants & Enums ---
-    const LoadingState = {
-      IDLE: 'IDLE',
-      LOADING: 'LOADING',
-      SUCCESS: 'SUCCESS',
-      ERROR: 'ERROR'
-    };
-
-    // --- Utils ---
-    const formatDateForApi = (date) => {
-      const year = date.getFullYear().toString();
-      // Month is 0-indexed in JS
-      const month = (date.getMonth() + 1).toString().padStart(2, '0');
-      const day = date.getDate().toString().padStart(2, '0');
-
-      return {
-        year,
-        dateStr: `${month}${day}`
-      };
-    };
-
-    const getCalendarDate = (date) => {
-      return {
-        year: date.getFullYear().toString(),
-        month: (date.getMonth() + 1).toString().padStart(2, '0'),
-        day: date.getDate().toString().padStart(2, '0'),
-        fullDate: date
-      };
-    };
-
-    const isValidDate = (d) => {
-      return d instanceof Date && !isNaN(d.getTime());
-    };
-
-    // --- Hooks ---
-    const PROXY_BASE = 'https://wsrv.nl/?url=';
-    const OWSPACE_BASE = 'http://img.owspace.com/Public/uploads/Download/';
-
-    const useOneWayUrl = (date) => {
-      const [imageUrl, setImageUrl] = useState('');
-      const [loadingState, setLoadingState] = useState(LoadingState.IDLE);
-
-      useEffect(() => {
-        let isMounted = true;
-        setLoadingState(LoadingState.LOADING);
-
-        const { year, dateStr } = formatDateForApi(date);
-
-        // Construct the target URL
-        const targetUrl = `${OWSPACE_BASE}${year}/${dateStr}.jpg`;
-
-        // Construct the Proxy URL
-        // We append &output=webp for better performance if possible, 
-        // and &q=90 for quality.
-        const proxyUrl = `${PROXY_BASE}${targetUrl}&output=webp&q=85`;
-
-        // Preload image to check existence
-        const img = new Image();
-        img.src = proxyUrl;
-
-        img.onload = () => {
-          if (isMounted) {
-            setImageUrl(proxyUrl);
-            setLoadingState(LoadingState.SUCCESS);
-          }
+  <header class="topbar"><a class="brand" href="/docs">OWSPACE Archive</a><button id="mode" class="mode" type="button" aria-pressed="false">墨水屏模式</button></header>
+  <main class="stage" id="stage" aria-label="日历图片">
+    <button type="button" id="tap-previous" class="tap-nav prev" aria-label="轻点左侧，前一天"></button>
+    <button type="button" id="tap-next" class="tap-nav next" aria-label="轻点右侧，后一天"></button>
+    <figure class="paper" id="paper">
+      <div class="rings" aria-hidden="true"><i></i><i></i></div>
+      <div class="paper-head" aria-hidden="true"></div>
+      <div class="image-frame"><img class="page-image" id="page-image" alt="" hidden draggable="false"></div>
+      <div class="state" id="state"><div><p id="message" role="status">正在加载日历…</p><p id="hint" class="hint" hidden>该日期的上游图片可能尚未发布或暂时无法访问。</p><button id="retry" type="button" hidden>重新加载</button></div></div>
+    </figure>
+    <noscript><div class="state"><div><p>日期切换需要 JavaScript。</p><a href="/api/v1/calendar/today/image">直接查看今日图片</a></div></div></noscript>
+  </main>
+  <div class="controls-dock" id="controls-dock">
+    <div class="bottom-hotspot" id="bottom-hotspot" aria-hidden="true"></div>
+    <button type="button" class="dock-toggle" id="dock-toggle" aria-label="显示日期选择" aria-controls="date-controls" aria-expanded="false"></button>
+  <nav class="toolbar" id="date-controls" aria-label="日历日期控制">
+    <button class="day-button" id="previous" type="button" aria-label="前一天">‹</button>
+    <label class="sr-only" for="date">选择日历日期</label><input id="date" type="date" min="0001-01-01" max="9999-12-31" required>
+    <button class="today" id="today" type="button">今天</button>
+    <button class="day-button" id="next" type="button" aria-label="后一天">›</button>
+  </nav>
+  </div>
+  <script>
+    (function () {
+      'use strict';
+      var dateInput = document.getElementById('date');
+      var image = document.getElementById('page-image');
+      var paper = document.getElementById('paper');
+      var stage = document.getElementById('stage');
+      var state = document.getElementById('state');
+      var message = document.getElementById('message');
+      var retry = document.getElementById('retry');
+      var hint = document.getElementById('hint');
+      var modeButton = document.getElementById('mode');
+      var imageRatio = 0.7071;
+      var generation = 0;
+      var pendingImage = null;
+      var pendingTimer = null;
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function localToday() { var d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+      function validDate(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.slice(0,4) === '0000') return false;
+        var d = new Date(value+'T12:00:00Z');
+        return !isNaN(d.getTime()) && d.toISOString().slice(0,10) === value;
+      }
+      function fit() {
+        var css = getComputedStyle(stage);
+        var w = Math.max(1,stage.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight));
+        var h = Math.max(1,stage.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom));
+        var ratio = document.body.getAttribute('data-mode')==='eink' ? imageRatio : 1/(.10714+1/imageRatio);
+        paper.style.setProperty('--paper-ratio',String(ratio));
+        var width = Math.min(w,h*ratio);
+        paper.style.setProperty('--page-width',width+'px');
+        paper.style.setProperty('--page-height',(width/ratio)+'px');
+      }
+      function updateUrl() {
+        var url = new URL(location.href);
+        url.searchParams.set('date',dateInput.value);
+        if (document.body.getAttribute('data-mode') === 'eink') url.searchParams.set('mode','eink');
+        else url.searchParams.delete('mode');
+        history.replaceState(null,'',url.pathname+url.search+url.hash);
+      }
+      function setMode(ink) {
+        document.body.setAttribute('data-mode',ink?'eink':'normal');
+        modeButton.setAttribute('aria-pressed',String(ink));
+        modeButton.textContent=ink?'切换普通模式':'墨水屏模式';
+        fit();
+      }
+      function showError(token) {
+        if (token !== generation) return;
+        clearTimeout(pendingTimer);
+        paper.removeAttribute('aria-busy');
+        message.classList.remove('loading');message.textContent='这一天的图片暂时无法加载。';
+        hint.hidden=false;retry.hidden=false;state.hidden=false;
+      }
+      function loadDate() {
+        var value=dateInput.value;
+        if (!validDate(value)) return;
+        var token=++generation;
+        clearTimeout(pendingTimer);
+        if(pendingImage){pendingImage.onload=null;pendingImage.onerror=null;}
+        updateUrl();
+        image.hidden=true;state.hidden=false;hint.hidden=true;retry.hidden=true;
+        image.classList.remove('ready');message.classList.add('loading');
+        paper.setAttribute('aria-busy','true');message.textContent='正在加载 '+value+' 的日历…';
+        document.getElementById('today').disabled=value===localToday();
+        var loader=new Image();pendingImage=loader;
+        loader.referrerPolicy='no-referrer';
+        loader.onload=function(){
+          if(token!==generation)return;
+          clearTimeout(pendingTimer);
+          imageRatio=loader.naturalWidth/loader.naturalHeight;
+          fit();
+          image.alt='单向历 '+value;
+          image.src=loader.src;
+          image.hidden=false;image.classList.add('ready');message.classList.remove('loading');state.hidden=true;paper.removeAttribute('aria-busy');
         };
-
-        img.onerror = () => {
-          if (isMounted) {
-            setLoadingState(LoadingState.ERROR);
-          }
-        };
-
-        return () => {
-          isMounted = false;
-          img.onload = null;
-          img.onerror = null;
-        };
-      }, [date]);
-
-      return { imageUrl, loadingState, retry: () => setLoadingState(LoadingState.LOADING) };
-    };
-
-    // --- Components ---
-
-    const PaperCard = ({ currentDate, imageUrl, loadingState, onRetry }) => {
-      const [isFlipped, setIsFlipped] = useState(false);
-
-      useEffect(() => {
-        setIsFlipped(false);
-      }, [currentDate]);
-
-      return (
-        <div className="relative w-full max-w-md mx-auto perspective-1000">
-          {/* Binding Mechanism */}
-          <div className="absolute -top-6 left-0 w-full flex justify-evenly z-20 px-8">
-            {[1, 2].map((i) => (
-              <div key={i} className="relative group">
-                {/* Ring hole */}
-                <div className="w-4 h-4 rounded-full bg-gray-800 shadow-[inset_0_2px_4px_rgba(0,0,0,0.8)] border-b border-gray-600/50 relative top-6 z-0"></div>
-                {/* Metal Ring */}
-                <div className="absolute -top-5 left-1/2 -translate-x-1/2 w-2 h-12 bg-gradient-to-b from-gray-300 via-gray-100 to-gray-400 rounded-full shadow-lg z-30 ring-1 ring-gray-400/50"></div>
-              </div>
-            ))}
-          </div>
-
-          {/* Main Paper Board */}
-          <div className="relative bg-[#fdfbf7] rounded-sm shadow-[0_10px_40px_-10px_rgba(0,0,0,0.2),0_2px_10px_rgba(0,0,0,0.1)] overflow-hidden min-h-[600px] flex flex-col transform transition-all duration-300">
-
-            {/* Perforated Top */}
-            <div className="h-12 bg-[#fdfbf7] border-b-2 border-dashed border-gray-200 w-full relative z-10"></div>
-
-            {/* Content Area */}
-            <div className="flex-1 p-6 flex flex-col items-center justify-center relative">
-
-              {/* Paper Texture Overlay (CSS Pattern) */}
-              <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#000 0.5px, transparent 0.5px)', backgroundSize: '20px 20px' }}></div>
-
-              {loadingState === LoadingState.LOADING && (
-                <div className="flex flex-col items-center justify-center space-y-4 text-gray-400 animate-pulse">
-                  <Loader2 className="w-10 h-10 animate-spin" />
-                  <span className="text-sm tracking-widest uppercase font-medium">Loading Wisdom...</span>
-                </div>
-              )}
-
-              {loadingState === LoadingState.ERROR && (
-                <div className="flex flex-col items-center justify-center space-y-4 text-gray-500">
-                  <AlertCircle className="w-12 h-12 text-gray-300" />
-                  <p className="text-center font-serif text-gray-600 max-w-[200px]">
-                    Even the calendar needs a rest sometimes. No page found for this date.
-                  </p>
-                  <button
-                    onClick={onRetry}
-                    className="flex items-center space-x-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-full text-sm transition-colors"
-                  >
-                    <RefreshCw className="w-4 h-4" />
-                    <span>Try Again</span>
-                  </button>
-                </div>
-              )}
-
-              {loadingState === LoadingState.SUCCESS && (
-                <div className="w-full h-full flex flex-col">
-                  <img
-                    src={imageUrl}
-                    alt={`One Way Calendar ${currentDate.year}-${currentDate.month}-${currentDate.day}`}
-                    className="w-full h-auto object-contain mix-blend-multiply filter contrast-[1.05] drop-shadow-sm"
-                    draggable={false}
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Metadata / Footer */}
-            <div className="h-12 flex items-center justify-center text-gray-300 text-xs tracking-[0.2em] font-light border-t border-gray-100/50">
-              OWSPACE {currentDate.year}
-            </div>
-          </div>
-
-          {/* Stacked Paper Effect (Pages behind) */}
-          <div className="absolute top-2 left-1 right-1 h-full bg-white rounded-sm shadow-sm -z-10 rotate-[0.5deg]"></div>
-          <div className="absolute top-3 left-2 right-2 h-full bg-white rounded-sm shadow-sm -z-20 rotate-[-0.5deg]"></div>
-        </div>
-      );
-    };
-
-    const Controls = ({
-      onPrev,
-      onNext,
-      onToday,
-      onDateChange,
-      currentDateStr,
-      isToday
-    }) => {
-      return (
-        <div className="fixed bottom-0 left-0 w-full bg-white/80 backdrop-blur-md border-t border-gray-200 p-4 pb-6 sm:pb-4 z-50 transition-all duration-300">
-          <div className="max-w-md mx-auto flex items-center justify-between">
-
-            <button
-              onClick={onPrev}
-              className="p-3 rounded-full hover:bg-gray-100 text-gray-600 transition-colors active:scale-95"
-              aria-label="Previous Day"
-            >
-              <ChevronLeft className="w-6 h-6" />
-            </button>
-
-            <div className="flex items-center space-x-3">
-              <div className="relative group">
-                <input
-                  type="date"
-                  value={currentDateStr}
-                  onChange={onDateChange}
-                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
-                />
-                <button className="flex items-center space-x-2 px-4 py-2 bg-gray-50 border border-gray-200 rounded-full text-sm font-medium text-gray-700 group-hover:bg-gray-100 transition-colors shadow-sm">
-                  <CalendarIcon className="w-4 h-4 text-gray-500" />
-                  <span className="serif tracking-wide">{currentDateStr}</span>
-                </button>
-              </div>
-
-              {!isToday && (
-                <button
-                  onClick={onToday}
-                  className="p-2 text-gray-400 hover:text-gray-900 transition-colors"
-                  title="Return to Today"
-                >
-                  <Undo className="w-5 h-5" />
-                </button>
-              )}
-            </div>
-
-            <button
-              onClick={onNext}
-              className="p-3 rounded-full hover:bg-gray-100 text-gray-600 transition-colors active:scale-95"
-              aria-label="Next Day"
-            >
-              <ChevronRight className="w-6 h-6" />
-            </button>
-          </div>
-        </div>
-      );
-    };
-
-    // --- Main App ---
-    const App = () => {
-      const [currentDate, setCurrentDate] = useState(new Date());
-      const { imageUrl, loadingState, retry } = useOneWayUrl(currentDate);
-
-      useEffect(() => {
-        const handleKeyDown = (e) => {
-          if (e.key === 'ArrowLeft') handlePrevDay();
-          if (e.key === 'ArrowRight') handleNextDay();
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-      }, [currentDate]);
-
-      const handlePrevDay = useCallback(() => {
-        setCurrentDate(prev => {
-          const newDate = new Date(prev);
-          newDate.setDate(prev.getDate() - 1);
-          return newDate;
-        });
-      }, []);
-
-      const handleNextDay = useCallback(() => {
-        setCurrentDate(prev => {
-          const newDate = new Date(prev);
-          newDate.setDate(prev.getDate() + 1);
-          return newDate;
-        });
-      }, []);
-
-      const handleToday = useCallback(() => {
-        setCurrentDate(new Date());
-      }, []);
-
-      const handleDateChange = useCallback((e) => {
-        const newDate = new Date(e.target.value);
-        if (isValidDate(newDate)) {
-          setCurrentDate(newDate);
-        }
-      }, []);
-
-      const dateStr = currentDate.toISOString().split('T')[0];
-      const isToday = new Date().toDateString() === currentDate.toDateString();
-
-      return (
-        <div className="min-h-screen bg-[#f0f2f5] text-gray-800 flex flex-col overflow-hidden relative selection:bg-gray-300">
-
-          {/* Background Aesthetic */}
-          <div className="absolute inset-0 z-0 bg-gradient-to-t from-gray-200 to-[#f3f4f6]"></div>
-
-          {/* Main Card Area */}
-          <main className="relative z-10 flex-1 flex items-start justify-center pt-6 pb-32 px-4 overflow-y-auto no-scrollbar">
-            <PaperCard
-              currentDate={getCalendarDate(currentDate)}
-              imageUrl={imageUrl}
-              loadingState={loadingState}
-              onRetry={retry}
-            />
-          </main>
-
-          {/* Controls */}
-          <Controls
-            onPrev={handlePrevDay}
-            onNext={handleNextDay}
-            onToday={handleToday}
-            onDateChange={handleDateChange}
-            currentDateStr={dateStr}
-            isToday={isToday}
-          />
-
-        </div>
-      );
-    };
-
-    // --- Mount ---
-    const root = createRoot(document.getElementById('root'));
-    root.render(<App />);
+        loader.onerror=function(){showError(token);};
+        pendingTimer=setTimeout(function(){showError(token);},20000);
+        loader.src='/api/v1/calendar/'+value+'/image';
+      }
+      function changeDay(step) {
+        var d=new Date(dateInput.value+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+step);
+        var next=d.toISOString().slice(0,10);
+        if(validDate(next)){dateInput.value=next;loadDate();}
+      }
+      var dock=document.getElementById('controls-dock');
+      var dockToggle=document.getElementById('dock-toggle');
+      var hideControlsTimer=null;
+      var controlsBeforePointerDown=false;
+      function showControls(open){
+        clearTimeout(hideControlsTimer);
+        document.body.setAttribute('data-controls',open?'open':'closed');
+        dockToggle.setAttribute('aria-expanded',String(open));
+      }
+      function scheduleControlsHide(){
+        hideControlsTimer=setTimeout(function(){if(!dock.contains(document.activeElement))showControls(false);},450);
+      }
+      document.getElementById('bottom-hotspot').addEventListener('pointerenter',function(event){if(event.pointerType==='mouse')showControls(true);});
+      dock.addEventListener('pointerenter',function(event){clearTimeout(hideControlsTimer);if(event.pointerType==='mouse')showControls(true);});
+      dock.addEventListener('pointerleave',scheduleControlsHide);
+      dock.addEventListener('focusin',function(){showControls(true);});
+      dock.addEventListener('focusout',scheduleControlsHide);
+      dockToggle.addEventListener('focus',function(){showControls(true);document.getElementById('previous').focus();});
+      dockToggle.addEventListener('click',function(){showControls(true);document.getElementById('previous').focus();});
+      document.addEventListener('pointerdown',function(event){controlsBeforePointerDown=document.body.getAttribute('data-controls')==='open';if(!dock.contains(event.target))showControls(false);});
+      document.getElementById('tap-previous').addEventListener('click',function(){changeDay(-1);});
+      document.getElementById('tap-next').addEventListener('click',function(){changeDay(1);});
+      var stageTouch=null;
+      stage.addEventListener('pointerdown',function(event){stageTouch=event.isPrimary?{id:event.pointerId,x:event.clientX,y:event.clientY}:null;});
+      stage.addEventListener('pointercancel',function(){stageTouch=null;});
+      stage.addEventListener('pointerup',function(event){
+        var tap=stageTouch&&stageTouch.id===event.pointerId&&Math.abs(stageTouch.x-event.clientX)<12&&Math.abs(stageTouch.y-event.clientY)<12;stageTouch=null;
+        if(tap&&event.pointerType!=='mouse'&&!event.target.closest('button,input,a'))showControls(!controlsBeforePointerDown);
+      });
+      showControls(false);
+      var params=new URLSearchParams(location.search);
+      var requested=params.get('date');
+      dateInput.value=validDate(requested||'')?requested:localToday();
+      var slow=window.matchMedia && window.matchMedia('(update: slow)').matches;
+      setMode(params.get('mode')==='eink'||(!params.has('mode')&&slow));
+      modeButton.addEventListener('click',function(){setMode(document.body.getAttribute('data-mode')!=='eink');updateUrl();});
+      document.getElementById('previous').addEventListener('click',function(){changeDay(-1);});
+      document.getElementById('next').addEventListener('click',function(){changeDay(1);});
+      document.getElementById('today').addEventListener('click',function(){dateInput.value=localToday();loadDate();});
+      retry.addEventListener('click',loadDate);
+      dateInput.addEventListener('change',loadDate);
+      document.addEventListener('keydown',function(event){
+        if(event.key==='Escape'){if(dock.contains(document.activeElement))document.activeElement.blur();showControls(false);return;}
+        if(event.target.closest('input,select,textarea,button,a,[contenteditable]')||event.altKey||event.ctrlKey||event.metaKey)return;
+        if(event.key==='ArrowLeft'){event.preventDefault();changeDay(-1);}
+        if(event.key==='ArrowRight'){event.preventDefault();changeDay(1);}
+      });
+      window.addEventListener('resize',fit);
+      if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
+      var stageResizeObserver;
+      if(window.ResizeObserver){stageResizeObserver=new ResizeObserver(fit);stageResizeObserver.observe(stage);}
+      fit();loadDate();
+    }());
   </script>
 </body>
-
 </html>

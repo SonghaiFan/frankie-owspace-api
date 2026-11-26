@@ -1,0 +1,66 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { calendar, today } from './calendar.js';
+
+const specUrl = new URL('../openapi.json', import.meta.url);
+const previewUrl = new URL('../index.html', import.meta.url);
+const docsUrl = new URL('../docs/index.html', import.meta.url);
+
+export async function handleRequest(req, res) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+    const send = (status, data, type = 'application/json; charset=utf-8') => {
+      res.writeHead(status, { 'Content-Type': type });
+      res.end(req.method === 'HEAD' ? undefined : typeof data === 'string' ? data : JSON.stringify(data));
+    };
+    try {
+      if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+      if (!['GET', 'HEAD'].includes(req.method)) {
+        res.setHeader('Allow', 'GET, HEAD, OPTIONS');
+        return send(405, { error: { code: 'METHOD_NOT_ALLOWED', message: 'Use GET or HEAD.' } });
+      }
+      const url = new URL(req.url, 'http://localhost');
+      if (url.pathname === '/health') return send(200, { status: 'ok' });
+      if (url.pathname === '/') return send(200, {
+        name: 'OWSPACE Archive', version: '1.0.0',
+        description: 'Integrate OWSPACE (单向历) calendar images into your own app.',
+        maintenance: 'A non-profit, unofficial project maintained by community enthusiasts.',
+        officialCalendar: 'https://www.owspace.com/calendar.html',
+        attribution: 'Calendar content and images belong to OWSPACE (单向空间).',
+        archive: 'A separate local archive script is included; archived files are not served by this API.',
+        endpoints: ['/api/v1/calendar/today', '/api/v1/calendar/YYYY-MM-DD', '/api/v1/calendar/YYYY-MM-DD/image'],
+        docs: '/docs', openapi: '/openapi.json', preview: '/preview',
+      });
+      if (url.pathname === '/docs' || url.pathname === '/docs/') return send(200, await readFile(docsUrl, 'utf8'), 'text/html; charset=utf-8');
+      if (url.pathname === '/openapi.json') return send(200, await readFile(specUrl, 'utf8'));
+      if (url.pathname === '/preview') return send(200, await readFile(previewUrl, 'utf8'), 'text/html; charset=utf-8');
+      const match = /^\/api\/v1\/calendar\/([^/]+)(\/image)?$/.exec(url.pathname);
+      if (!match) return send(404, { error: { code: 'NOT_FOUND', message: 'Endpoint not found.' } });
+      let result;
+      try {
+        const date = match[1] === 'today' ? today(url.searchParams.get('timezone') ?? 'Asia/Shanghai') : match[1];
+        result = calendar(date);
+      } catch {
+        return send(400, { error: { code: 'INVALID_INPUT', message: 'Use a valid YYYY-MM-DD date and an IANA timezone (for today).' } });
+      }
+      res.setHeader('Cache-Control', match[1] === 'today' ? 'no-cache' : 'public, max-age=86400');
+      if (match[2]) {
+        res.writeHead(302, { Location: result.imageUrl });
+        return res.end();
+      }
+      return send(200, result);
+    } catch {
+      return send(500, { error: { code: 'INTERNAL_ERROR', message: 'Unable to complete request.' } });
+    }
+}
+
+export function createApp() {
+  return createServer(handleRequest);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.PORT ?? 3000);
+  const host = process.env.HOST ?? '127.0.0.1';
+  createApp().listen(port, host, () => console.log(`OWSPACE Archive listening on http://${host}:${port}`));
+}

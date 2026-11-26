@@ -1,0 +1,7 @@
+# Downloaded third-party calendar assets
+/data/images/
+__pycache__/
+
+# Local deployment state
+.vercel/
+.DS_Store
