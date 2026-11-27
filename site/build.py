@@ -1,16 +1,16 @@
 """Build the OWSPACE Archive integration introduction; no app data or archive files."""
 from pathlib import Path
-import argparse,html,shutil
+import argparse,html,shutil,json,base64
 from urllib.request import urlopen
 
-FOOTER_URL = "https://raw.githubusercontent.com/SonghaiFan/SonghaiFan/main/assets/footers/frankie.html"
+FOOTER_URL = "https://api.github.com/repos/SonghaiFan/SonghaiFan/contents/assets/footers/frankie.html"
 
 def build(repo,out,footer_source=None):
  out.mkdir(parents=True,exist_ok=True);(out/'media').mkdir(exist_ok=True);shutil.copyfile(repo/'site/assets/preview.png',out/'media/preview.png');(out/'.nojekyll').touch();
  if footer_source:
   shared_footer=Path(footer_source).read_text()
  else:
-  with urlopen(FOOTER_URL,timeout=30) as response:shared_footer=response.read().decode()
+  with urlopen(FOOTER_URL,timeout=30) as response:shared_footer=base64.b64decode(json.load(response)["content"]).decode()
  if shared_footer.count('<!-- series-footer:start -->')!=1 or shared_footer.count('<!-- series-footer:end -->')!=1:
   raise ValueError('Invalid shared Frankie footer template')
  for lang in ['en','zh']:
