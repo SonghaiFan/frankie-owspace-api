@@ -28,6 +28,11 @@ jobs:
       - name: Build introduction only
         run: python3 site/build.py
       - uses: actions/configure-pages@v5
+      - name: Apply and verify shared series footer
+        uses: SonghaiFan/SonghaiFan/.github/actions/series-footer@main
+        with:
+          series: frankie
+          site-root: _site
       - uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
