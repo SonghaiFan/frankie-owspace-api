@@ -1,16 +1,28 @@
-# OWSPACE Archive
+# 单向历归档
 
-<p align="center"><b>Bring 单向历 into your own app with a read-only calendar API and archive tools.</b></p>
+<p align="center"><b>通过只读日历 API 与归档工具，将单向历接入自己的应用。</b></p>
 
-<p align="center"><a href="https://songhaifan.github.io/frankie-owspace-api/">Introduction</a> · <a href="https://owspace-api.songhai.site/docs">API docs</a> · <a href="README.zh-CN.md">中文</a></p>
+<p align="center"><a href="https://songhaifan.github.io/frankie-owspace-api/zh/">项目介绍</a> · <a href="https://owspace-api.songhai.site/docs">API 文档</a></p>
 
-This is a non-profit, unofficial project maintained by community enthusiasts. Please support the [official OWSPACE calendar](https://www.owspace.com/calendar.html).
+这是由社区爱好者维护的非盈利、非官方项目，请支持[官方单向历 · OWSPACE](https://www.owspace.com/calendar.html)。
 
-## Integrate into your app
+## 本地运行
 
-Use the hosted API at `https://owspace-api.songhai.site` directly. The examples below use this public address; self-hosting with `npm start` is optional.
+需要 Node.js 22+，无需安装依赖：
 
-Fetch a date and use its image URL:
+```sh
+npm start
+```
+
+默认地址为 `http://127.0.0.1:3000`，可通过 `PORT` 和 `HOST` 配置。容器或外部访问时可设置 `HOST=0.0.0.0`。其他应用接入时，将示例地址替换为你部署的服务地址。
+
+打开 `http://127.0.0.1:3000/docs` 查看开发者介绍页，可选日期试请求，并复制 JavaScript、HTML 或 cURL 接入代码。
+
+## 接入自己的 app
+
+可以直接使用公共 API：`https://owspace-api.songhai.site`，无需自行部署。以下代码使用公共服务地址。
+
+获取某一天的日历：
 
 ```js
 const apiBase = 'https://owspace-api.songhai.site';
@@ -18,77 +30,44 @@ const response = await fetch(`${apiBase}/api/v1/calendar/2026-11-26`);
 if (!response.ok) throw new Error(`Calendar request failed: ${response.status}`);
 const calendar = await response.json();
 
-// In your UI, use calendar.imageUrl as an image src and display calendar.attribution.
-// Handle image load failure separately: metadata does not verify image availability.
+// 将 calendar.imageUrl 用作图片 src，并展示 calendar.attribution。
+// 图片加载失败需单独处理，元数据返回成功不代表上游图片存在。
 ```
 
-Or embed today's image directly:
+也可以直接嵌入今日图片：
 
 ```html
 <img
   src="https://owspace-api.songhai.site/api/v1/calendar/today/image?timezone=Asia%2FShanghai"
-  alt="Today's 单向历 calendar page"
+  alt="今日单向历"
 />
-<p>Calendar content and images belong to OWSPACE (单向空间).</p>
+<p>日历内容与图片归 OWSPACE（单向空间）所有。</p>
 ```
 
-JSON endpoints allow cross-origin reads. No API key is required by this implementation. Use `/openapi.json` for the API contract and `/preview` for a working UI example.
+接口允许跨域读取，当前实现无需 API key。今日默认使用 `Asia/Shanghai`，可通过 `timezone` 指定其他 IANA 时区。
 
-Open `/docs` for the developer introduction, a date-request playground and copyable JavaScript, HTML and cURL examples.
+## 接口
 
-## Calendar preview
+| 路径 | 用途 |
+| --- | --- |
+| `/` | API 索引 |
+| `/api/v1/calendar/today` | 今日日期元数据与图片链接 |
+| `/api/v1/calendar/YYYY-MM-DD` | 指定日期元数据与图片链接 |
+| `/api/v1/calendar/today/image` | 跳转到今日图片 |
+| `/api/v1/calendar/YYYY-MM-DD/image` | 跳转到指定日期图片 |
+| `/openapi.json` | OpenAPI 接口约定 |
+| `/docs` | 开发者介绍、试请求与接入示例 |
+| `/preview` | 使用 API 的日历展示示例 |
+| `/health` | 服务健康状态 |
 
-`/preview` fits the whole calendar image to the available window width and height, including mobile and landscape layouts. Normal mode retains paper animations, shadows and the original long metal binding rings. Date controls are hidden until bottom hover; touch users can reveal them from the bottom handle or page center. Tap the left/right regions to navigate on e-ink and touch devices. Use `/preview?mode=eink` for a high-contrast, grayscale view without shadows, binding decorations or animation. A date can be shared with `?date=2026-11-26&mode=eink`. The preview has no external JavaScript or font dependencies; image loading still uses the external image proxy.
-
-## API and archive
-
-- **API:** date or timezone-aware today metadata, plus image redirects.
-- **Archive tool:** download calendar images by year with resumable local files and per-year manifests. See [Archive multiple years](#archive-multiple-years).
-- **Demo:** `/preview` shows one way to render the API response in a paper calendar UI.
-
-The archive is a separate local workflow; the API currently returns remote image links and does not serve archived files.
-
-## Run
-
-Requires Node.js 22 or newer. No dependency installation or build is needed.
-
-```sh
-npm start
-# Development with automatic restart:
-npm run dev
-# Tests:
-npm test
-```
-
-Default address: `http://127.0.0.1:3000`. Set `PORT` and `HOST` to configure the listener.
-For a container or external access, set `HOST=0.0.0.0`.
-
-## Endpoints
-
-| Method | Path | Result |
-| --- | --- | --- |
-| GET | `/` | API index |
-| GET | `/docs` | Developer introduction and integration examples |
-| GET | `/health` | Service health |
-| GET | `/api/v1/calendar/today` | Today's calendar metadata |
-| GET | `/api/v1/calendar/YYYY-MM-DD` | Date-specific calendar metadata |
-| GET | `/api/v1/calendar/YYYY-MM-DD/image` | 302 redirect to image proxy |
-| GET | `/api/v1/calendar/today/image` | 302 redirect to today's image |
-| GET | `/openapi.json` | OpenAPI 3 specification |
-| GET | `/preview` | Responsive calendar preview with e-ink mode |
-
-“Today” defaults to `Asia/Shanghai`; use `?timezone=Australia/Melbourne` or another
-IANA timezone to choose a different local date. Invalid dates and timezones return
-HTTP 400 with an `error` object. Unknown routes return 404; unsupported methods
-return 405. GET endpoints also support HEAD; OPTIONS supports browser preflight.
-Public read-only responses allow cross-origin requests.
+无效日期或时区返回 HTTP 400 及 `error` 对象，未知路由返回 404，不支持的方法返回 405。GET 接口同时支持 HEAD，OPTIONS 支持浏览器预检请求。
 
 ```sh
 curl http://127.0.0.1:3000/api/v1/calendar/2026-11-05
 curl 'http://127.0.0.1:3000/api/v1/calendar/today?timezone=Australia%2FMelbourne'
 ```
 
-Example metadata:
+元数据响应示例：
 
 ```json
 {
@@ -103,35 +82,34 @@ Example metadata:
 }
 ```
 
-This service generates links from the original application's URL pattern. It does
-not fetch, store, or check upstream images. A successful metadata response does
-not mean an image exists; missing or future pages may fail at the image provider.
-Image routes redirect to wsrv.nl rather than streaming image bytes. No quotes,
-OCR text, or calendar-content database are included.
+接口只生成远程链接，不验证上游图片是否存在，也不提供 OCR、语录文字提取或内容数据库。响应中的 `availability` 为 `unverified`；图片接口通过 302 跳转至 wsrv.nl。不存在或尚未发布的日期可能无法加载图片。
 
-## 中文文档
+## 日历预览
 
-[查看中文接入指南、接口说明与归档方式](README.zh-CN.md)。
+`/preview` 根据窗口可用宽高等比缩放，完整显示图片，支持桌面、手机与横屏。普通模式保留纸页动画、阴影与最初的长金属装订环。日期栏默认隐藏，鼠标移到底部显示；触屏轻点底部把手或页面中间显示/隐藏，墨水屏和手机可轻点左右区域切换日期。点击“墨水屏模式”，或直接访问 `/preview?mode=eink`，可使用高对比、灰度、无阴影、无装订装饰及无动画的简洁布局。可通过 `?date=2026-11-26&mode=eink` 分享指定日期和模式。
 
-## Credits
+预览无需外部 JavaScript 与字体依赖，图片仍依赖外部代理。不同墨水屏设备的浏览器与刷新效果需实机确认。
 
-Calendar content and images belong to **OWSPACE (单向空间)**.
-Image proxy service is provided by **wsrv.nl**. This non-profit, unofficial project is maintained by community enthusiasts. Please support the [official OWSPACE calendar](https://www.owspace.com/calendar.html).
-
-## Archive multiple years
+## 按年归档
 
 ```sh
-python3 scripts/fetch-calendar.py
-# Choose a different range or concurrency:
-python3 scripts/fetch-calendar.py --from-year 2017 --to-year 2026 --workers 24
+python3 scripts/fetch-calendar.py --from-year 2017 --to-year 2026 --workers 16
 ```
 
-By default, downloads the past ten calendar years, 2017–2026, directly from OWSPACE
-over HTTPS. Up to 16 dates download concurrently; set `--workers` from 1 to 64 to
-change this. Valid local JPEGs are reused on reruns. Each year's `manifest.json`
-records source URLs, status, byte count, and SHA-256 checksum. Missing pages are
-recorded without saving error responses as images. Assets are excluded from Git and
-remain OWSPACE's copyrighted content. The API continues to return remote image links.
+工具将图片保存到 `data/images/<年份>/`，复用已有 JPEG，并为每年生成包含来源、状态、大小与 SHA-256 的 `manifest.json`。默认年份范围为 2017–2026，默认并发为 16（`--workers` 可设为 1 到 64）；下载文件不纳入 Git。
+
+归档是独立的本地工作流；当前 API 继续返回远程图片链接，不提供本地归档文件的访问接口。
+
+## 开发
+
+```sh
+npm test
+npm run dev
+```
+
+## 来源
+
+这是由社区爱好者维护的非盈利、非官方接入工具。请支持 [单向空间官方单向历](https://www.owspace.com/calendar.html)。单向历内容与图片归 **OWSPACE（单向空间）** 所有；图片代理由 **wsrv.nl** 提供。
 
 ---
 
