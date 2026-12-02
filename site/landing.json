@@ -1,0 +1,9 @@
+{
+  "name": "OWSPACE Archive",
+  "direction": "calendar culture and software editorial",
+  "hero": "media/preview.png",
+  "heroCount": 1,
+  "chapters": ["culture", "editorial", "integration", "archive", "sources"],
+  "research": "RESEARCH.md",
+  "note": "Content is composed in landing.py. Genuine recorded assets remain inventoried but are not repeated in the introduction."
+}

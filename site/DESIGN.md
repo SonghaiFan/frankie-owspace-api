@@ -1,0 +1,36 @@
+# OWSPACE Archive introduction
+
+Reading this as: an editorial introduction for calendar readers and developers, with a quiet paper-and-ink language, using native CSS and system serif typography.
+
+Design variance 6, motion intensity 1, visual density 3. Existing Python build retained. No new runtime libraries, fonts or external scripts.
+
+## Why a separate introduction exists
+
+The viewer already explains itself. The introduction earns its place by tracing the bookshop, almanac and editorial context of 单向历, then explaining exactly what this unofficial software does with calendar dates and image links. `RESEARCH.md` records the claim evidence, inference boundaries and unknowns. Retain Pages for this role; send direct use and API integration to the actual viewer and docs.
+
+## Composition
+
+- One authentic viewer capture, at the beginning. It is a real dated example, not live coverage evidence. Existing GIF is retained as an asset but intentionally unused; another visual would repeat the viewer.
+- A large serif headline, open margins and a broad image establish the calendar's paper scale. No simulated calendar, date picker or decorative product controls.
+- An asymmetric reading section connects publisher-attributed bookshop history and 宜忌 practice. This is followed by an explicitly dated 2023 editorial example, rather than timeless claims about all editions.
+- A three-step ordered flow explains the actual date → image metadata → consuming app boundary. It states the default API timezone and the difference between valid metadata and unverified image availability.
+- A separate archive paragraph explains download manifests/checksums, avoiding a false claim that the API hosts or verifies an entire archive.
+- Official sources sit next to their claims. Credits retain unofficial/community/non-profit status and original calendar ownership; no endorsement or permission is claimed.
+
+The shared Frankie footer, EN and Chinese routes, direct App/docs links and source links remain. Canonical, alternate-language, description and social metadata are emitted for both routes. Hash anchors are available at culture, editorial, integration, archive and sources. Assets remain local, content stays available without JavaScript. No timed motion; smooth anchor navigation falls back to instant under reduced motion. Light/dark tokens are supplied.
+
+## Verification, 2026-12-02
+
+Offline build passed with `python3 site/build.py --footer /Users/songhaifan/Developer/SonghaiFan/assets/footers/frankie.html` from repo root. Local review: http://127.0.0.1:8366/?review=story .
+
+Ego-browser with cache disabled: EN/ZH at 1440, 390 and 320 pixels; document width matched viewport, no broken images, exactly one main-content image; canonical URLs correct. Full-page screenshots inspected for EN1440, EN390, ZH320, ZH1440 and dark ZH1440. A narrow Chinese case heading was tightened after inspection to avoid a one-character final line. Skip link keyboard focus showed solid visible outline. Reduced-motion emulation returned `scroll-behavior: auto`; local anchor targets all existed. No app behavior changed, so no app tests added. No production deployment or live service reliability/performance assertion.
+
+Limitations: source links were verified through primary web research, not a complete network availability audit. No archive coverage scan, rights audit or e-ink hardware test. Calendar screenshot is an existing approved asset; provenance remains in ASSET-INVENTORY.md and GUIDE.md.
+
+## 最新语言决定
+
+用户明确要求「单向历中文就好」。介绍页现仅维护中文：根路由与原 `/zh/` 均呈现同一中文内容，canonical 统一指向根路由，移除语言切换及英文营销文案。保留 OWSPACE Archive 品牌、技术标识、原始出处及归属信息。首屏打开日历／接入文档链接点击区域不低于 44px。
+
+最终复核：根路径与旧 `/zh/` 在 1440／390／320px 下均为 zh-CN，无语言切换，canonical 均为中文根路径；正文仅一张真实阅读器图片，无横向溢出或损坏图片。首屏两链接高度桌面 46.25px、手机 44px。8366 独立预览服务在复核后停止，后续使用主 review hub。
+
+标题微调：手机宽度（≤480px）按「一个日期，／一页阅读。」两句分行，短语不拆开；1440px 保持同一行。390／320／1440px 在主 review hub 复核，无溢出、图片损坏，点击区域与 focus 样式保留。

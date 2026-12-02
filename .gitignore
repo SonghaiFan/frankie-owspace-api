@@ -5,3 +5,6 @@ __pycache__/
 # Local deployment state
 .vercel/
 .DS_Store
+
+# Generated GitHub Pages landing preview
+_site/

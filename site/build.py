@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """Build the OWSPACE Archive integration introduction; no app data or archive files."""
 from pathlib import Path
 import argparse,html,shutil,json,base64
@@ -24,5 +25,12 @@ def build(repo,out,footer_source=None):
 );
 const calendar = await response.json();</pre><p>{'API 提供图片链接，由你的应用管理排版与展示。' if zh else 'The API provides image links. Your app owns layout and presentation.'}</p><a href="https://owspace-api.songhai.site/openapi.json">OpenAPI</a></section></main><footer><span>OWSPACE Archive</span><a href="https://github.com/SonghaiFan/frankie-owspace-api">Source</a></footer><nav class="family" aria-label="Frankie projects">{nav}</nav><p class="credit">{credit} <a href="https://www.owspace.com/mindex.html">OWSPACE</a></p></div></body></html>'''
   (dest/'index.html').write_text(body)
+# Compose the public landing after source-derived demonstrations are built.
+_original_build = build
+def build(repo, out, *args, **kwargs):
+    _original_build(repo, out, *args, **kwargs)
+    from landing import redesign
+    redesign(repo, out)
+
 if __name__=='__main__':
  parser=argparse.ArgumentParser();parser.add_argument('--out',default='_site');parser.add_argument('--footer');args=parser.parse_args();build(Path(__file__).resolve().parents[1],Path(args.out).resolve(),args.footer)
