@@ -62,7 +62,7 @@ def redesign(repo, out):
         body = f'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OWSPACE Archive · {title}</title><meta name="description" content="{desc}">
-<meta name="theme-color" content="#0b0b0a">
+<meta name="theme-color" content="#000">
 <link rel="canonical" href="{BASE}">
 <meta property="og:title" content="OWSPACE Archive · {title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{BASE}"><meta property="og:image" content="{BASE}media/preview.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="{API}"><link rel="preconnect" href="https://wsrv.nl"><link rel="stylesheet" href="{pre}landing.css?v={csshash}">
