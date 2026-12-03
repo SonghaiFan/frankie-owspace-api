@@ -1,10 +1,22 @@
-# 单向历归档
+<h1 align="center">单向历归档</h1>
 
-<p align="center"><b>通过只读日历 API 与归档工具，将单向历接入自己的应用。</b></p>
+<p align="center"><b>只读、免密钥、允许跨域的单向历 API：按日期返回日历图片链接与元数据，接入你的仪表盘、日记或个人应用。</b></p>
 
-<p align="center"><a href="https://songhaifan.github.io/frankie-owspace-api/">在线 API 控制台</a> · <a href="https://owspace-api.songhai.site/preview">档案阅读器</a> · <a href="https://owspace-api.songhai.site/docs">API 文档</a> · <a href="https://github.com/SonghaiFan/frankie-owspace-api/issues">Issues</a></p>
+<p align="center"><a href="https://owspace-api.songhai.site/docs">API 文档</a> · <a href="https://songhaifan.github.io/frankie-owspace-api/">在线 API 控制台</a> · <a href="https://owspace-api.songhai.site/preview">档案阅读器</a> · <a href="https://github.com/SonghaiFan/frankie-owspace-api/issues">Issues</a></p>
 
-<p align="center"><img src="site/assets/preview.png" width="720" alt="单向历归档预览界面"></p>
+<p align="center"><img src="site/assets/preview.png" width="720" alt="单向历归档的档案阅读器界面，显示一页单向历"></p>
+
+## 第一个请求
+
+公共服务 `https://owspace-api.songhai.site` 接受匿名 `GET`，无需密钥，响应带 `Access-Control-Allow-Origin: *`，可直接在浏览器前端调用。
+
+```sh
+curl -s 'https://owspace-api.songhai.site/api/v1/calendar/2025-01-01'
+```
+
+返回 `date`、`sourceUrl`、`imageUrl`（wsrv.nl WebP 代理）与 `attribution`。`/api/v1/calendar/today?timezone=Asia/Shanghai` 按 IANA 时区取当天；`/api/v1/calendar/YYYY-MM-DD/image` 302 重定向到图片。无效日期或时区返回 `400 INVALID_INPUT`。元数据不请求上游，响应标注 `availability: "unverified"`——日期有效不代表图片已发布，缺失或未来日期可能在图片代理处 404。
+
+[在线控制台试一试](https://songhaifan.github.io/frankie-owspace-api/) · [OpenAPI](https://owspace-api.songhai.site/openapi.json)
 
 ## 本地运行
 
