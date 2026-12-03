@@ -1,5 +1,7 @@
 # Downloaded third-party calendar assets
 /data/images/
+/data/calendar-text.json
+/data/calendar-text.json.*.tmp
 __pycache__/
 
 # Local deployment state

@@ -1,5 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'node:http';
+import vercelHandler from '../api/index.js';
 import { createApp } from '../src/server.js';
 import { today } from '../src/calendar.js';
 
@@ -43,4 +50,73 @@ test('HTTP API contract', async (t) => {
   assert.equal(await (await get('/docs', { method: 'HEAD' })).text(), '');
   const spec = await (await get('/openapi.json')).json();
   assert.ok(spec.paths['/api/v1/calendar/{date}']);
+});
+
+test('text API reads prepared OCR and reports missing or uncertain text', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'owspace-text-'));
+  const originalFile = process.env.OWSPACE_TEXT_FILE;
+  const output = join(dir, 'text.json');
+  process.env.OWSPACE_TEXT_FILE = output;
+  // The deployed handler also delegates to handleRequest.
+  const server = createServer(vercelHandler);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => {
+    await new Promise(resolve => server.close(resolve));
+    if (originalFile === undefined) delete process.env.OWSPACE_TEXT_FILE;
+    else process.env.OWSPACE_TEXT_FILE = originalFile;
+    await rm(dir, { recursive: true, force: true });
+  });
+  const base = `http://127.0.0.1:${server.address().port}/api/v1/calendar/`;
+  const get = (date, options) => fetch(`${base}${date}/text`, options);
+  const assertError = async (date, status, code) => {
+    const response = await get(date);
+    assert.equal(response.status, status);
+    assert.equal(response.headers.get('access-control-allow-origin'), '*');
+    const body = await response.json();
+    assert.equal(body.error.code, code);
+    assert.ok(!JSON.stringify(body).includes(dir));
+  };
+
+  await assertError('2026-02-29', 400, 'INVALID_INPUT');
+  await assertError('today', 400, 'INVALID_INPUT');
+  await assertError('2024-02-29', 503, 'TEXT_UNAVAILABLE');
+  await writeFile(output, 'invalid JSON');
+  await assertError('2024-02-29', 503, 'TEXT_UNAVAILABLE');
+  const missing = { status: 'missing', value: null, candidate: null };
+  const fields = {
+    motto: { status: 'visually_transcribed', value: '样例宜忌记录' },
+    quote: { status: 'ocr_agreement', candidate: 'A test transcription.' },
+    author: { status: 'layout_review_required', prior_candidate: 'discard this text' },
+    source: missing,
+  };
+  const input = join(dir, 'reading.jsonl');
+  const rows = [
+    { date: '2024-02-29', date_check: { status: 'visual_match' }, fields, image: { local_path: dir }, reading_blocks: ['internal'] },
+    { date: '2024-03-01', date_check: { status: 'visual_conflict' }, fields },
+    { date: '2024-03-02', date_check: { status: 'ocr_date_ambiguous' }, fields },
+    { date: '2024-03-03', date_check: { status: 'ocr_date_match' }, fields: Object.fromEntries(Object.keys(fields).map(key => [key, missing])) },
+  ];
+  await writeFile(input, rows.map(row => JSON.stringify(row)).join('\n'));
+  execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/prepare-calendar-text.js', import.meta.url)), input, output]);
+
+  const response = await get('2024-02-29');
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('access-control-allow-origin'), '*');
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const { imageUrl, attribution } = await (await fetch(`${base}2024-02-29`)).json();
+  assert.deepEqual(await response.json(), {
+    date: '2024-02-29', motto: '样例宜忌记录', quote: 'A test transcription.',
+    author: null, source: null, imageUrl, attribution,
+    review: {
+      dateStatus: 'visual_match',
+      fields: { motto: 'visually_transcribed', quote: 'ocr_agreement', author: 'layout_review_required', source: 'missing' },
+    },
+  });
+  const head = await get('2024-02-29', { method: 'HEAD' });
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+  await assertError('2024-03-01', 409, 'TEXT_DATE_UNCERTAIN');
+  await assertError('2024-03-02', 409, 'TEXT_DATE_UNCERTAIN');
+  await assertError('2024-03-03', 404, 'TEXT_NOT_FOUND');
+  await assertError('2024-03-04', 404, 'TEXT_NOT_FOUND');
 });

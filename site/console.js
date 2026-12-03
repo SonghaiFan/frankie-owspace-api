@@ -4,7 +4,7 @@
   const root = document.getElementById('console');
   if (!root) return;
   const API = () => root.dataset.api;
-  const REASON = { 200: 'OK', 204: 'No Content', 302: 'Found', 400: 'Bad Request', 404: 'Not Found', 405: 'Method Not Allowed', 500: 'Internal Server Error', 502: 'Bad Gateway', 503: 'Service Unavailable' };
+  const REASON = { 200: 'OK', 204: 'No Content', 302: 'Found', 400: 'Bad Request', 404: 'Not Found', 405: 'Method Not Allowed', 409: 'Conflict', 500: 'Internal Server Error', 502: 'Bad Gateway', 503: 'Service Unavailable' };
   const reason = (r) => r.statusText || REASON[r.status] || '';
   const form = $('req'), dateIn = $('date'), tzIn = $('tz');
   const urlOut = $('url'), status = $('status'), timing = $('timing'), ctype = $('ctype'), cors = $('cors');
@@ -19,6 +19,7 @@
         return `${API()}/api/v1/calendar/today` + (tz ? `?timezone=${encodeURIComponent(tz)}` : '');
       }
       case 'image': return `${API()}/api/v1/calendar/${date}/image`;
+      case 'text': return `${API()}/api/v1/calendar/${date}/text`;
       case 'health': return `${API()}/health`;
       default: return `${API()}/api/v1/calendar/${date}`;
     }

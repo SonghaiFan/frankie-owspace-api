@@ -3,7 +3,7 @@
   "info": {
     "title": "OWSPACE Archive",
     "version": "1.0.0",
-    "description": "Integrate OWSPACE (单向历) calendar images into your own app using date metadata and image redirects. Self-hostable, read-only API; /preview is an integration demo. A separate script supports local archives, which are not served by this API. Image links are generated without upstream availability verification, OCR, or text extraction. Calendar content and images belong to OWSPACE (单向空间). This is a non-profit, unofficial project maintained by community enthusiasts. Please support the official OWSPACE calendar: https://www.owspace.com/calendar.html"
+    "description": "Integrate OWSPACE (单向历) calendar images into your own app using date metadata and image redirects. Self-hostable, read-only API; /preview is an integration demo. Image links are generated without upstream availability verification. The text endpoint reads an optional precomputed OCR archive. Calendar content and images belong to OWSPACE (单向空间). This is a non-profit, unofficial project maintained by community enthusiasts. Please support the official OWSPACE calendar: https://www.owspace.com/calendar.html"
   },
   "paths": {
     "/api/v1/calendar/today": {
@@ -132,6 +132,33 @@
         }
       }
     },
+    "/api/v1/calendar/{date}/text": {
+      "get": {
+        "summary": "Get calendar text and review status",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "date" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Calendar text from the configured OCR archive",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CalendarText" }
+              }
+            }
+          },
+          "400": { "description": "Invalid calendar date (INVALID_INPUT)" },
+          "404": { "description": "No usable text for this date (TEXT_NOT_FOUND)" },
+          "409": { "description": "The printed date is ambiguous or conflicts with the archive date (TEXT_DATE_UNCERTAIN)" },
+          "503": { "description": "Text archive unavailable (TEXT_UNAVAILABLE)" }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Service health",
@@ -145,6 +172,43 @@
   },
   "components": {
     "schemas": {
+      "CalendarText": {
+        "type": "object",
+        "required": ["date", "motto", "quote", "author", "source", "imageUrl", "attribution", "review"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "motto": { "type": "string", "nullable": true },
+          "quote": { "type": "string", "nullable": true },
+          "author": { "type": "string", "nullable": true },
+          "source": { "type": "string", "nullable": true },
+          "imageUrl": { "type": "string", "format": "uri" },
+          "attribution": { "type": "string" },
+          "review": {
+            "type": "object",
+            "required": ["dateStatus", "fields"],
+            "properties": {
+              "dateStatus": {
+                "type": "string",
+                "enum": ["visual_match", "ocr_date_match", "ocr_date_partial", "no_printed_date_evidence"]
+              },
+              "fields": {
+                "type": "object",
+                "required": ["motto", "quote", "author", "source"],
+                "properties": {
+                  "motto": { "$ref": "#/components/schemas/TextFieldStatus" },
+                  "quote": { "$ref": "#/components/schemas/TextFieldStatus" },
+                  "author": { "$ref": "#/components/schemas/TextFieldStatus" },
+                  "source": { "$ref": "#/components/schemas/TextFieldStatus" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "TextFieldStatus": {
+        "type": "string",
+        "enum": ["visually_transcribed", "visually_absent", "ocr_agreement", "ocr_candidate", "needs_review", "missing", "layout_review_required"]
+      },
       "Calendar": {
         "type": "object",
         "required": [
