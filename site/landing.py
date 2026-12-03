@@ -6,7 +6,7 @@ browser, so it doubles as a cross-origin check. The archive viewer app (/preview
 and the API service are not part of this build.
 """
 from pathlib import Path
-import hashlib, html, re, shutil
+import datetime as dt, hashlib, html, re, shutil
 
 BASE = 'https://songhaifan.github.io/frankie-owspace-api/'
 REPO = 'https://github.com/SonghaiFan/frankie-owspace-api'
@@ -16,6 +16,29 @@ OFFICIAL = 'https://www.owspace.com/calendar.html'
 
 def _hash(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+
+
+WEEK = '一二三四五六日'
+MONTH = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二']
+
+
+def _leaves(cols=8, rows=5):
+    """Original typeset calendar leaves for the hero table (decorative, real dates)."""
+    out = []
+    for c in range(cols):
+        cells = []
+        for r in range(rows):
+            i = c * rows + r
+            if i % 7 == 4:  # leave gaps so the black table shows through
+                cells.append('<i class="leaf gap"></i>')
+                continue
+            d = dt.date(2026, 1, 1) + dt.timedelta(days=(i * 37) % 365)
+            dark = ' dark' if i % 5 == 2 else ''
+            cells.append(f'<i class="leaf{dark}"><b class="lt"><span>{d:%Y.%m.%d}</span><span>周{WEEK[d.weekday()]}</span></b>'
+                         f'<b class="ln">{d.day}</b><b class="lm">{MONTH[d.month - 1]}月</b>'
+                         f'<b class="lp">GET /calendar/{d.isoformat()}</b></i>')
+        out.append('<span class="col">' + ''.join(cells) + '</span>')
+    return ''.join(out)
 
 
 def redesign(repo, out):
@@ -36,7 +59,7 @@ def redesign(repo, out):
         body = f'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OWSPACE Archive · {title}</title><meta name="description" content="{desc}">
-<meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#151715" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b0b0a">
 <link rel="canonical" href="{BASE}">
 <meta property="og:title" content="OWSPACE Archive · {title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{BASE}"><meta property="og:image" content="{BASE}media/preview.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="{API}"><link rel="stylesheet" href="{pre}landing.css?v={csshash}">
@@ -44,9 +67,18 @@ def redesign(repo, out):
 <body><a class="skip" href="#console">跳至 API 控制台</a>
 <header class="masthead"><a class="brand" href="{pre}" translate="no">OWSPACE Archive</a><nav aria-label="主导航"><a href="{API}/preview">档案阅读器</a><a href="{API}/docs">API 文档</a><a href="{REPO}" translate="no">GitHub</a></nav></header>
 <main id="main">
-<section class="intro" aria-labelledby="title"><h1 id="title">单向历 <span translate="no">REST API</span></h1><p class="deck">{desc}</p></section>
+<section class="hero" aria-labelledby="title">
+<div class="leaves" aria-hidden="true"><div class="sheet">{_leaves()}</div></div>
+<div class="cover">
+<p class="cover-brand"><span translate="no">/api/v1/calendar</span><span>只读 · 免密钥 · 可跨域</span></p>
+<h1 id="title">单向历<br><span translate="no">REST API</span></h1>
+<div class="cover-cta"><a class="cta primary" href="#console">API 控制台</a><a class="cta" href="{API}/preview">档案阅读器 ↗</a></div>
+</div>
+</section>
 
-<section class="console" id="console" aria-label="API 控制台" data-api="{API}">
+<section class="console" id="console" aria-labelledby="console-title" data-api="{API}">
+<div class="console-head"><h2 id="console-title">API 控制台</h2><p>{desc}</p></div>
+<div class="console-grid">
 <form class="req" id="req" novalidate>
 <fieldset class="endpoints"><legend class="sr">端点</legend>
 <label><input type="radio" name="ep" value="date" checked><code translate="no">/api/v1/calendar/<i>{{date}}</i></code></label>
@@ -66,6 +98,7 @@ def redesign(repo, out):
 <div class="res" id="res" aria-live="polite">
 <div class="meta"><span class="status" id="status" data-kind="idle">未请求</span><span id="timing"></span><span id="ctype"></span><span id="cors"></span></div>
 <div class="body"><pre id="out" tabindex="0" aria-label="响应内容">按「发送请求」调用线上 API。</pre><figure class="shot" id="shot" hidden><img id="img" alt="" decoding="async"><figcaption id="cap"></figcaption></figure></div>
+</div>
 </div>
 </section>
 

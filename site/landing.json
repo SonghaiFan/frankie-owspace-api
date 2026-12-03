@@ -1,6 +1,6 @@
 {
   "name": "OWSPACE Archive",
-  "direction": "minimal REST API console with archive reader entry",
+  "direction": "black print-table hero of original calendar leaves, then the minimal REST API console and archive reader entry",
   "hero": "media/preview.png",
   "heroCount": 1,
   "chapters": [
@@ -9,5 +9,5 @@
     "sources"
   ],
   "research": "RESEARCH.md",
-  "note": "Composed in landing.py; one real reader screenshot. See DESIGN.md (2026-12-03)."
+  "note": "Hero leaves are typeset in landing.py (_leaves), no raster; one real reader screenshot below. See DESIGN.md (印刷台面首屏)."
 }

@@ -25,3 +25,7 @@ Fresh motion: `site/assets/demo-recorded.gif`, captured from actual browser inte
 ## Editorial revision, 2026-12-02
 
 The later story brief supersedes the initial three-image-chapter plan above. The public introduction now uses `preview.png` exactly once as its opening application visual. `demo-recorded.gif` remains preserved and inventoried, but is not rendered. Subsequent chapters explain culture and implementation through source-backed text. See RESEARCH.md and DESIGN.md.
+
+## Print-table hero, 2026-12-03
+
+No new raster assets. The hero calendar leaves are original HTML/CSS typography generated in `landing.py`. The user's reference photo guided composition only and is not committed, copied or traced. `preview.png` remains the only image in the body.
