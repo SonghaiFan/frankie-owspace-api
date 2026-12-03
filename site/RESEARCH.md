@@ -1,4 +1,4 @@
-# OWSPACE Archive: culture, medium, implementation
+# 电子版单向历: culture, medium, implementation
 
 Research date: 2026-12-02. Primary-source research before composition. This dedicated app agent acts as the fresh-context background researcher requested by the research skill. No secrets, accounts, paid API calls or archive downloads were used.
 
@@ -30,4 +30,4 @@ Search results contained secondary accounts about paper publication ending, but 
 
 ## 最新语言决定
 
-用户明确要求「单向历中文就好」。介绍页现仅维护中文：根路由与原 `/zh/` 均呈现同一中文内容，canonical 统一指向根路由，移除语言切换及英文营销文案。保留 OWSPACE Archive 品牌、技术标识、原始出处及归属信息。首屏打开日历／接入文档链接点击区域不低于 44px。
+用户明确要求「单向历中文就好」。介绍页现仅维护中文：根路由与原 `/zh/` 均呈现同一中文内容，canonical 统一指向根路由，移除语言切换及英文营销文案。对外品牌为「电子版单向历」（2026-12-03 由 OWSPACE Archive 更名）；保留技术标识、原始出处及归属信息。首屏打开日历／接入文档链接点击区域不低于 44px。

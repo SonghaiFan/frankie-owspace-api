@@ -23,7 +23,7 @@ export async function handleRequest(req, res) {
       const url = new URL(req.url, 'http://localhost');
       if (url.pathname === '/health') return send(200, { status: 'ok' });
       if (url.pathname === '/') return send(200, {
-        name: 'OWSPACE Archive', version: '1.0.0',
+        name: '电子版单向历', version: '1.0.0',
         description: 'Integrate OWSPACE (单向历) calendar images into your own app.',
         maintenance: 'A non-profit, unofficial project maintained by community enthusiasts.',
         officialCalendar: 'https://www.owspace.com/calendar.html',
@@ -62,5 +62,5 @@ export function createApp() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT ?? 3000);
   const host = process.env.HOST ?? '127.0.0.1';
-  createApp().listen(port, host, () => console.log(`OWSPACE Archive listening on http://${host}:${port}`));
+  createApp().listen(port, host, () => console.log(`电子版单向历 listening on http://${host}:${port}`));
 }

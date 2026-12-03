@@ -61,23 +61,23 @@ def redesign(repo, out):
         path = out / 'zh/index.html' if legacy_zh else out / 'index.html'
         shared = re.search('<nav class="family".*?</nav>', path.read_text(), re.S).group(0)
         pre = '../' if legacy_zh else './'
-        title = '单向历 REST API'
+        title = 'REST API'
         desc = '按日期返回单向历的图片链接与元数据。只读，免密钥，可跨域调用。'
         body = f'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OWSPACE Archive · {title}</title><meta name="description" content="{desc}">
+<title>电子版单向历 · {title}</title><meta name="description" content="{desc}非官方社区项目。">
 <meta name="theme-color" content="#000">
 <link rel="canonical" href="{BASE}">
-<meta property="og:title" content="OWSPACE Archive · {title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{BASE}"><meta property="og:image" content="{BASE}media/preview.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="电子版单向历 · {title}"><meta property="og:description" content="{desc}非官方社区项目。"><meta property="og:type" content="website"><meta property="og:url" content="{BASE}"><meta property="og:image" content="{BASE}media/preview.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="{API}"><link rel="stylesheet" href="{pre}landing.css?v={csshash}">
 <script src="{pre}console.js?v={jshash}" defer></script></head>
 <body><a class="skip" href="#console">跳至 API 控制台</a>
-<header class="masthead"><a class="brand" href="{pre}" translate="no">OWSPACE Archive</a><nav aria-label="主导航"><a href="{API}/preview">档案阅读器</a><a href="{API}/docs">API 文档</a><a href="{REPO}" translate="no">GitHub</a></nav></header>
+<header class="masthead"><a class="brand" href="{pre}" translate="no">电子版单向历</a><nav aria-label="主导航"><a href="{API}/preview">档案阅读器</a><a href="{API}/docs">API 文档</a><a href="{REPO}" translate="no">GitHub</a></nav></header>
 <main id="main">
 <section class="hero" aria-labelledby="title">
 <div class="leaves" aria-hidden="true"><div class="sheet">{_leaves(pre)}</div></div>
 <div class="hero-copy">
-<h1 id="title">单向历<br><span translate="no">REST API</span></h1>
+<h1 id="title">电子版单向历<br><span translate="no">REST API</span></h1>
 <div class="hero-cta"><a class="cta primary" href="#console">API 控制台</a><a class="cta" href="{API}/preview">档案阅读器 ↗</a></div>
 </div>
 </section>

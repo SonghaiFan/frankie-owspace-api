@@ -1,4 +1,4 @@
-/* OWSPACE Archive introduction. Black and white only: neutral greys (r=g=b) for separation, grayscale images, no hue anywhere.
+/* 电子版单向历 introduction. Black and white only: neutral greys (r=g=b) for separation, grayscale images, no hue anywhere.
    Square everything: no border-radius on any visible element of the page. The shared Frankie footer banner is left exactly as shipped. States read by text, glyph and fill (✓ / ! box / ✕ inverted), never by colour.
    Hero: twelve real calendar leaves (local grayscale thumbnails of special days, one per page style) staggered on a black table; title and two entries sit on the table itself.
    The columns drift endlessly and overhang every edge, so no viewport or moment opens a black hole; the first frame centres 2022-05-13. */
@@ -124,5 +124,5 @@ pre{margin:0;flex:1;min-width:0;font-size:12.5px;line-height:1.65;white-space:pr
  pre{max-height:360px}
  .notes{margin:80px 0 48px}
 }
-@media(max-width:350px){.hero{--top:92px}.masthead{flex-wrap:wrap;gap:0;padding:8px 0}.masthead nav{gap:14px}.hero-cta{flex-direction:column}}
+@media(max-width:350px){.hero{--top:92px}.masthead{flex-wrap:wrap;gap:0 16px;padding:8px 0}.masthead nav{gap:14px}.hero-cta{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.col{animation:none}.col:nth-child(2){transform:translateY(calc((100% + var(--g)) / 24))}}

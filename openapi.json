@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "OWSPACE Archive",
+    "title": "电子版单向历",
     "version": "1.0.0",
     "description": "Integrate OWSPACE (单向历) calendar images into your own app using date metadata and image redirects. Self-hostable, read-only API; /preview is an integration demo. A separate script supports local archives, which are not served by this API. Image links are generated without upstream availability verification, OCR, or text extraction. Calendar content and images belong to OWSPACE (单向空间). This is a non-profit, unofficial project maintained by community enthusiasts. Please support the official OWSPACE calendar: https://www.owspace.com/calendar.html"
   },
@@ -193,7 +193,7 @@
   "servers": [
     {
       "url": "https://owspace-api.songhai.site",
-      "description": "Public OWSPACE Archive API"
+      "description": "Public 电子版单向历 API"
     },
     {
       "url": "http://127.0.0.1:3000",
