@@ -1,4 +1,4 @@
-// Live console for the public 电子版单向历 REST API (no dependencies).
+// Live console for the public OWSPACE Archive REST API (no dependencies).
 (() => {
   const $ = (id) => document.getElementById(id);
   const root = document.getElementById('console');

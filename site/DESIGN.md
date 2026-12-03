@@ -1,4 +1,4 @@
-# 电子版单向历 introduction
+# OWSPACE Archive introduction
 
 Reading this as: an editorial introduction for calendar readers and developers, with a quiet paper-and-ink language, using native CSS and system serif typography.
 
@@ -29,7 +29,7 @@ Limitations: source links were verified through primary web research, not a comp
 
 ## 最新语言决定
 
-用户明确要求「单向历中文就好」。介绍页现仅维护中文：根路由与原 `/zh/` 均呈现同一中文内容，canonical 统一指向根路由，移除语言切换及英文营销文案。对外品牌为「电子版单向历」（2026-12-03 由 OWSPACE Archive 更名）；保留技术标识、原始出处及归属信息。首屏打开日历／接入文档链接点击区域不低于 44px。
+用户明确要求「单向历中文就好」。介绍页现仅维护中文：根路由与原 `/zh/` 均呈现同一中文内容，canonical 统一指向根路由，移除语言切换及英文营销文案。保留 OWSPACE Archive 品牌、技术标识、原始出处及归属信息。首屏打开日历／接入文档链接点击区域不低于 44px。
 
 最终复核：根路径与旧 `/zh/` 在 1440／390／320px 下均为 zh-CN，无语言切换，canonical 均为中文根路径；正文仅一张真实阅读器图片，无横向溢出或损坏图片。首屏两链接高度桌面 46.25px、手机 44px。8366 独立预览服务在复核后停止，后续使用主 review hub。
 
@@ -75,3 +75,8 @@ Design read：保留极简控制台正文，首屏改为「黑色台面 + 斜向
 复核（禁用全部外部网络，仅 127.0.0.1）：320／390／768／1440px 12/12 日页加载，几何命中测试中心点均为 2022-05-13，无横向溢出。外网禁用时共享 Frankie 页脚的 raw.githubusercontent 图标无法加载，属共享页脚本身，未改动。控制台对本地 `node src/server.js` 返回 200 与 400 正常；线上 API 仍为 Vercel `DEPLOYMENT_NOT_FOUND`（只报告，未改部署）。
 
 追加「无限滚动」（用户要求）：三列日页持续循环漂移，外侧两列向上、中列向下，90 秒走完一组（手机约 11px/s，桌面约 17px/s）。每列把自己的 4 张重复 3 遍（36 个 img，仍只请求 12 个文件），从 +P/2 移到 −P/2（P = 一组的高度），所以任何时刻列都盖过台面两端。第一帧与 `prefers-reduced-motion: reduce` 下的静止状态相同，都是 2022-05-13 居中。复核：拦截外网，320／390／768 px 抽 8 个相位，24px 网格内无黑洞（覆盖 83–88%，其余是列缝）；1440px 留黑的只有标题所在的左侧台面，各相位一致。
+
+
+## 品牌层级（2026-12-03 修订）
+
+主品牌保持 **OWSPACE Archive**：字标、图标、README 主标题、档案阅读器与 API 文档、服务 JSON `name`、OpenAPI 元数据都用这个名字，Frankie 系列页脚与作品标识不变。「电子版单向历」只作访客描述，出现在 GitHub Pages 首屏主标题（下接 REST API）、meta/OG 描述，以及页面 title / OG title「OWSPACE Archive · 电子版单向历」。不使用「Frankie OWSPACE」等新组合字样。

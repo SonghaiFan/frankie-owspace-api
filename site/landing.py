@@ -61,18 +61,18 @@ def redesign(repo, out):
         path = out / 'zh/index.html' if legacy_zh else out / 'index.html'
         shared = re.search('<nav class="family".*?</nav>', path.read_text(), re.S).group(0)
         pre = '../' if legacy_zh else './'
-        title = 'REST API'
+        title = '单向历 REST API'
         desc = '按日期返回单向历的图片链接与元数据。只读，免密钥，可跨域调用。'
         body = f'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>电子版单向历 · {title}</title><meta name="description" content="{desc}非官方社区项目。">
+<title>OWSPACE Archive · 电子版单向历</title><meta name="description" content="电子版单向历 REST API：{desc}非官方社区项目。">
 <meta name="theme-color" content="#000">
 <link rel="canonical" href="{BASE}">
-<meta property="og:title" content="电子版单向历 · {title}"><meta property="og:description" content="{desc}非官方社区项目。"><meta property="og:type" content="website"><meta property="og:url" content="{BASE}"><meta property="og:image" content="{BASE}media/preview.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="OWSPACE Archive · 电子版单向历"><meta property="og:description" content="电子版单向历 REST API：{desc}非官方社区项目。"><meta property="og:type" content="website"><meta property="og:url" content="{BASE}"><meta property="og:image" content="{BASE}media/preview.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="{API}"><link rel="stylesheet" href="{pre}landing.css?v={csshash}">
 <script src="{pre}console.js?v={jshash}" defer></script></head>
 <body><a class="skip" href="#console">跳至 API 控制台</a>
-<header class="masthead"><a class="brand" href="{pre}" translate="no">电子版单向历</a><nav aria-label="主导航"><a href="{API}/preview">档案阅读器</a><a href="{API}/docs">API 文档</a><a href="{REPO}" translate="no">GitHub</a></nav></header>
+<header class="masthead"><a class="brand" href="{pre}" translate="no">OWSPACE Archive</a><nav aria-label="主导航"><a href="{API}/preview">档案阅读器</a><a href="{API}/docs">API 文档</a><a href="{REPO}" translate="no">GitHub</a></nav></header>
 <main id="main">
 <section class="hero" aria-labelledby="title">
 <div class="leaves" aria-hidden="true"><div class="sheet">{_leaves(pre)}</div></div>

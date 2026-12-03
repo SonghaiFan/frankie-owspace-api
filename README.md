@@ -1,10 +1,10 @@
-<h1 align="center">电子版单向历</h1>
+<h1 align="center">OWSPACE Archive</h1>
 
 <p align="center"><b>只读、免密钥、允许跨域的单向历 API：按日期返回日历图片链接与元数据，接入你的仪表盘、日记或个人应用。</b></p>
 
 <p align="center"><a href="https://owspace-api.songhai.site/docs">API 文档</a> · <a href="https://songhaifan.github.io/frankie-owspace-api/">在线 API 控制台</a> · <a href="https://owspace-api.songhai.site/preview">档案阅读器</a> · <a href="https://github.com/SonghaiFan/frankie-owspace-api/issues">Issues</a></p>
 
-<p align="center"><img src="site/assets/preview.png" width="720" alt="电子版单向历的档案阅读器界面，显示一页单向历"></p>
+<p align="center"><img src="site/assets/preview.png" width="720" alt="单向历归档的档案阅读器界面，显示一页单向历"></p>
 
 ## 第一个请求
 
