@@ -1,7 +1,7 @@
 /* OWSPACE Archive introduction. Black and white only: neutral greys (r=g=b) for separation, grayscale images, no hue anywhere.
    Square everything: no border-radius on any visible element of the page. The shared Frankie footer banner is left exactly as shipped. States read by text, glyph and fill (✓ / ! box / ✕ inverted), never by colour.
    Hero: twelve real calendar leaves (local grayscale thumbnails of special days, one per page style) staggered on a black table; title and two entries sit on the table itself.
-   The middle leaf is pinned to the visible centre at every width, so no viewport can open a black hole there. */
+   The columns drift endlessly and overhang every edge, so no viewport or moment opens a black hole; the first frame centres 2022-05-13. */
 :root{color-scheme:light dark;--paper:#fff;--ink:#000;--muted:#555;--faint:#5e5e5e;--line:#d4d4d4;--tint:#f2f2f2;
  --table:#000;--on-dark:#fff;--dark-muted:#bdbdbd;--dark-line:rgba(255,255,255,.55);--focus:var(--ink);
  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -31,8 +31,12 @@ p{margin:0 0 1em}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#000 0,rgba(0,0,0,.85) 72px,rgba(0,0,0,0) 160px),linear-gradient(0deg,#000 0,rgba(0,0,0,.88) 22%,rgba(0,0,0,0) 50%),linear-gradient(90deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.5) 28%,rgba(0,0,0,0) 50%)}
 .leaves{position:absolute;inset:0;z-index:-2;pointer-events:none;--w:248px;--g:28px;--x:63%;--y:48%}
 .sheet{position:absolute;left:var(--x);top:var(--y);display:flex;align-items:center;gap:var(--g);transform:translate(-50%,-50%) rotate(-24deg)}
-.col{display:flex;flex-direction:column;gap:var(--g)}
-.col:nth-child(2){transform:translateY(calc(var(--w) * .73 + var(--g) / 2))}
+/* Endless drift: a column holds three copies of its leaves, so moving it by one copy (P = (100% + gap) / 3) loops seamlessly.
+   It travels from +P/2 to -P/2, so the column always overhangs both ends of the table. The middle column runs the other way,
+   phased to sit half a leaf (P/8) below the others at the first frame, the same place it rests under reduced motion. */
+.col{display:flex;flex-direction:column;gap:var(--g);animation:drift var(--dur,90s) linear infinite;will-change:transform}
+.col:nth-child(2){animation-direction:reverse;animation-delay:calc(var(--dur,90s) * -.625)}
+@keyframes drift{from{transform:translateY(calc((100% + var(--g)) / 6))}to{transform:translateY(calc((100% + var(--g)) / -6))}}
 .leaf{display:block;width:var(--w);height:auto;background:#e5e5e5}
 
 /* Title and the only two entries, set directly on the table */
@@ -121,4 +125,4 @@ pre{margin:0;flex:1;min-width:0;font-size:12.5px;line-height:1.65;white-space:pr
  .notes{margin:80px 0 48px}
 }
 @media(max-width:350px){.hero{--top:92px}.masthead{flex-wrap:wrap;gap:0;padding:8px 0}.masthead nav{gap:14px}.hero-cta{flex-direction:column}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.col{animation:none}.col:nth-child(2){transform:translateY(calc((100% + var(--g)) / 24))}}

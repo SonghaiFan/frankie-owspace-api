@@ -21,8 +21,9 @@ def _hash(path):
 # Hero leaves: special days picked from the local OWSPACE archive (data/images, gitignored),
 # one of each page style 2016-2026 (incl. two 2022 portrait pages), shipped as small grayscale
 # thumbnails so the hero never depends on a third-party proxy. Column-major, 3 columns x 4;
-# the middle column is offset half a leaf, so its second leaf (王小波 70th birthday) sits at the
-# sheet centre, which is the visible centre of a phone.
+# the columns drift in an endless loop (middle one the other way), and at the first frame and
+# under reduced motion the middle column's second leaf (王小波 70th birthday) sits at the sheet
+# centre, which is the visible centre of a phone.
 # Regenerate from the originals: python3 site/landing.py --leaves data/images
 LEAVES = [('2016-02-14', 638), ('2023-09-29', 638), ('2019-10-01', 638), ('2024-12-25', 680),
           ('2026-01-01', 646), ('2022-05-13', 641), ('2023-12-22', 638), ('2020-02-29', 641),
@@ -40,10 +41,11 @@ def make_leaves(archive, assets):
 
 
 def _leaves(pre):
-    """Real calendar leaves on the black table (decorative)."""
+    """Real calendar leaves on the black table (decorative). Each column repeats its four
+    leaves three times so the CSS drift can loop seamlessly; the browser fetches each file once."""
     imgs = [f'<img class="leaf" src="{pre}media/leaf-{d}.webp" width="{LEAF_W}" height="{h}" alt=""'
             + (' fetchpriority="high">' if i == 5 else ' decoding="async">') for i, (d, h) in enumerate(LEAVES)]
-    return ''.join('<span class="col">' + ''.join(imgs[c:c + 4]) + '</span>' for c in (0, 4, 8))
+    return ''.join('<span class="col">' + ''.join(imgs[c:c + 4]) * 3 + '</span>' for c in (0, 4, 8))
 
 
 def redesign(repo, out):
