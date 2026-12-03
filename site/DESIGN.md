@@ -34,3 +34,12 @@ Limitations: source links were verified through primary web research, not a comp
 最终复核：根路径与旧 `/zh/` 在 1440／390／320px 下均为 zh-CN，无语言切换，canonical 均为中文根路径；正文仅一张真实阅读器图片，无横向溢出或损坏图片。首屏两链接高度桌面 46.25px、手机 44px。8366 独立预览服务在复核后停止，后续使用主 review hub。
 
 标题微调：手机宽度（≤480px）按「一个日期，／一页阅读。」两句分行，短语不拆开；1440px 保持同一行。390／320／1440px 在主 review hub 复核，无溢出、图片损坏，点击区域与 focus 样式保留。
+
+## 极简重设计（2026-12-03）
+
+Design read：为开发者和单向历读者重新设计 API 介绍页，语言克制、少即是多，沿用原生 CSS、系统无衬线加等宽字体，只用一个强调色。Dials：variance 4，motion 2，density 3。依据 `design-taste-frontend`（taste-skill）的 redesign 审计和 pre-flight，以及 `web-design-guidelines`（Vercel Web Interface Guidelines）。
+
+- 保留：品牌字标 OWSPACE Archive、原绿色强调色、控制台全部能力（4 个端点、date/timezone、示例与错误示例、状态码/耗时/Content-Type/跨域、JSON 与图片预览、复制 curl）、`#console`/`#sources`/`#main` 锚点、canonical/OG、`/zh/` 旧路由、共享 Frankie 页脚（Made by Songhai Fan，链接 GitHub）。`console.js` 未改。
+- 去掉：控制台外框与深色代码面板、四张入口卡片、页面底部重复的「OWSPACE Archive / 项目源码」行、「端点」可见标签、说明区分隔线、衬线标题和破折号。
+- 层次：标题 + 一句说明 → 控制台（请求列无框，响应是页面唯一的填色面）→ 档案阅读器（真实截图 + 一个入口）→ 小字说明（图片可用性、OpenAPI、本地归档、非官方归属与支持官方单向历）。
+- 统一 6px 圆角；浅色与深色两套 token，文字对比度 ≥ 4.5:1；无动效，仅颜色过渡，并遵从 reduced-motion。

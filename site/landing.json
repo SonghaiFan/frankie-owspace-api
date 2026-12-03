@@ -1,9 +1,13 @@
 {
   "name": "OWSPACE Archive",
-  "direction": "calendar culture and software editorial",
+  "direction": "minimal REST API console with archive reader entry",
   "hero": "media/preview.png",
   "heroCount": 1,
-  "chapters": ["culture", "editorial", "integration", "archive", "sources"],
+  "chapters": [
+    "console",
+    "reader",
+    "sources"
+  ],
   "research": "RESEARCH.md",
-  "note": "Content is composed in landing.py. Genuine recorded assets remain inventoried but are not repeated in the introduction."
+  "note": "Composed in landing.py; one real reader screenshot. See DESIGN.md (2026-12-03)."
 }
