@@ -1,4 +1,4 @@
-<h1 align="center">单向历归档</h1>
+<h1 align="center">OWSPACE Archive</h1>
 
 <p align="center"><b>只读、免密钥、允许跨域的单向历 API：按日期返回日历图片链接与元数据，接入你的仪表盘、日记或个人应用。</b></p>
 
