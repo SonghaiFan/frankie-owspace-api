@@ -32,6 +32,22 @@ npm start
 
 默认监听 `http://127.0.0.1:3000`，访问 `/docs` 查看交互文档与接入示例，访问 `/preview` 查看日历预览（支持 `?mode=eink` 墨水屏模式）。也可直接使用公共只读服务：`https://owspace-api.songhai.site`。
 
+### 查询文字
+
+`GET /api/v1/calendar/YYYY-MM-DD/text` 从本机准备的 OCR 档案读取指定日期。先将清理版 `reading.jsonl` 导出，再启动服务：
+
+```sh
+node scripts/prepare-calendar-text.js /path/to/reading.jsonl
+npm start
+curl -s 'http://127.0.0.1:3000/api/v1/calendar/2022-05-13/text'
+```
+
+默认读取本地 `data/calendar-text.json`，也可用 `OWSPACE_TEXT_FILE` 指定其他导出文件。文件载入后在进程内复用，更换档案后重启服务。Git 排除本地档案；发布文字 API 时，从包含获准公开的 `data/calendar-text.json` 的发布目录执行 Vercel CLI 部署。Git 自动部署无法读取本地导出文件。
+
+响应含 `date`、`motto`（宜忌）、`quote`、`author`、`source`、`imageUrl`、`attribution` 和 `review`。缺失或暂停使用的字段为 `null`。`review.dateStatus` 反映印面日期核对状态，`review.fields` 标明各字段是目视转录、OCR 候选或仍需复核。两次 OCR 一致也可能有误。
+
+日期无效返回 `400 INVALID_INPUT`。该日无可用文字返回 `404 TEXT_NOT_FOUND`，印面日期冲突或不明确返回 `409 TEXT_DATE_UNCERTAIN`，实例缺少可读档案返回 `503 TEXT_UNAVAILABLE`。
+
 ## 技术栈与目录结构
 
 基于 **Node.js 22** 原生 `http` 与 `node:test` 构建，提供 **OpenAPI** 契约、**Vercel Serverless** 适配与 **Python 3** 本地归档脚本。
@@ -39,7 +55,7 @@ npm start
 - `src/` — 日历日期元数据构建（`calendar.js`）与原生 HTTP 服务（`server.js`）
 - `api/` — Vercel Serverless 入口适配（`index.js`）
 - `docs/` 与 `index.html` — `/docs` 开发者文档页与 `/preview` 日历展示页
-- `openapi.json` — OpenAPI 接口规范，覆盖 `/api/v1/calendar/today`、`/api/v1/calendar/YYYY-MM-DD`、`/image` 与 `/health`
+- `openapi.json` — OpenAPI 接口规范，覆盖 `/api/v1/calendar/today`、`/api/v1/calendar/YYYY-MM-DD`、`/image`、`/text` 与 `/health`
 - `scripts/` — 按年归档脚本（`fetch-calendar.py`，保存图片与 `manifest.json` 至本地 `data/images/`，不纳入 Git）
 - `test/` — 基于 `node:test` 的接口自动化测试（`api.test.js`）
 

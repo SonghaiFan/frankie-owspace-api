@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { calendar, today } from './calendar.js';
+import { calendarText } from './text.js';
 
 const specUrl = new URL('../openapi.json', import.meta.url);
 const previewUrl = new URL('../index.html', import.meta.url);
@@ -35,14 +36,21 @@ export async function handleRequest(req, res) {
       if (url.pathname === '/docs' || url.pathname === '/docs/') return send(200, await readFile(docsUrl, 'utf8'), 'text/html; charset=utf-8');
       if (url.pathname === '/openapi.json') return send(200, await readFile(specUrl, 'utf8'));
       if (url.pathname === '/preview') return send(200, await readFile(previewUrl, 'utf8'), 'text/html; charset=utf-8');
-      const match = /^\/api\/v1\/calendar\/([^/]+)(\/image)?$/.exec(url.pathname);
+      const match = /^\/api\/v1\/calendar\/([^/]+)(\/image|\/text)?$/.exec(url.pathname);
       if (!match) return send(404, { error: { code: 'NOT_FOUND', message: 'Endpoint not found.' } });
       let result;
       try {
-        const date = match[1] === 'today' ? today(url.searchParams.get('timezone') ?? 'Asia/Shanghai') : match[1];
+        const date = match[1] === 'today' && match[2] !== '/text'
+          ? today(url.searchParams.get('timezone') ?? 'Asia/Shanghai')
+          : match[1];
         result = calendar(date);
       } catch {
         return send(400, { error: { code: 'INVALID_INPUT', message: 'Use a valid YYYY-MM-DD date and an IANA timezone (for today).' } });
+      }
+      if (match[2] === '/text') {
+        res.setHeader('Cache-Control', 'no-store');
+        const { status, body } = await calendarText(result);
+        return send(status, body);
       }
       res.setHeader('Cache-Control', match[1] === 'today' ? 'no-cache' : 'public, max-age=86400');
       if (match[2]) {

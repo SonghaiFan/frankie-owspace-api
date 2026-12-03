@@ -68,6 +68,7 @@
           <tr><td class="method">GET</td><td><code>/api/v1/calendar/today</code></td><td>今日元数据与图片链接</td></tr>
           <tr><td class="method">GET</td><td><code>/api/v1/calendar/{date}</code></td><td>指定日期元数据与图片链接</td></tr>
           <tr><td class="method">GET</td><td><code>/api/v1/calendar/{date}/image</code></td><td>302 跳转至图片代理；也支持 today</td></tr>
+          <tr><td class="method">GET</td><td><code>/api/v1/calendar/{date}/text</code></td><td>宜忌、摘抄、署名、出处与复核状态；需要配置 OCR 档案</td></tr>
         </tbody></table>
         <div class="endpoint-links"><a href="/preview?mode=eink">墨水屏预览</a><a href="/openapi.json">OpenAPI 约定</a><a href="/api/v1/calendar/today">查看今日 JSON</a><a href="/health">服务状态</a></div>
         <p class="code-note">返回成功表示链接已生成，图片可用性仍为 <code>unverified</code>。接口不检查上游图片、不提取语录文字；图片由外部 wsrv.nl 代理提供。</p>

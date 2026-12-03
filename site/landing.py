@@ -83,20 +83,21 @@ def redesign(repo, out):
 </section>
 
 <section class="console" id="console" aria-labelledby="console-title" data-api="{API}">
-<div class="console-head"><h2 id="console-title">API 控制台</h2><p>{desc}</p></div>
+<div class="console-head"><h2 id="console-title">API 控制台</h2><p>{desc} 选择文字端点可查询 OCR 整理后的摘抄与核对状态。</p></div>
 <div class="console-grid">
 <form class="req" id="req" novalidate>
 <fieldset class="endpoints"><legend class="sr">端点</legend>
 <label><input type="radio" name="ep" value="date" checked><code translate="no">/api/v1/calendar/<i>{{date}}</i></code></label>
 <label><input type="radio" name="ep" value="today"><code translate="no">/api/v1/calendar/today</code></label>
 <label><input type="radio" name="ep" value="image"><code translate="no">/api/v1/calendar/<i>{{date}}</i>/image</code></label>
+<label><input type="radio" name="ep" value="text"><code translate="no">/api/v1/calendar/<i>{{date}}</i>/text</code></label>
 <label><input type="radio" name="ep" value="health"><code translate="no">/health</code></label>
 </fieldset>
 <div class="params">
-<label class="field" data-for="date image"><span>date <small>YYYY-MM-DD</small></span><input id="date" name="date" value="2025-01-01" autocomplete="off" spellcheck="false" inputmode="numeric"></label>
+<label class="field" data-for="date image text"><span>date <small>YYYY-MM-DD</small></span><input id="date" name="date" value="2025-01-01" autocomplete="off" spellcheck="false" inputmode="numeric"></label>
 <label class="field" data-for="today"><span>timezone <small>IANA</small></span><input id="tz" name="timezone" value="Asia/Shanghai" list="tzs" autocomplete="off" spellcheck="false"></label>
 <datalist id="tzs"><option value="Asia/Shanghai"><option value="Australia/Melbourne"><option value="Europe/London"><option value="America/New_York"><option value="UTC"></datalist>
-<div class="presets" role="group" aria-label="示例请求"><span aria-hidden="true">试试</span><button type="button" data-preset="date:2025-01-01">2025-01-01</button><button type="button" data-preset="today:Australia/Melbourne">墨尔本今天</button><button type="button" data-preset="date:2026-02-30">错误日期</button><button type="button" data-preset="today:Mars/Base">错误时区</button></div>
+<div class="presets" role="group" aria-label="示例请求"><span aria-hidden="true">试试</span><button type="button" data-preset="date:2025-01-01">2025-01-01</button><button type="button" data-preset="text:2022-05-13">摘抄示例</button><button type="button" data-preset="today:Australia/Melbourne">墨尔本今天</button><button type="button" data-preset="date:2026-02-30">错误日期</button><button type="button" data-preset="today:Mars/Base">错误时区</button></div>
 </div>
 <div class="send"><output id="url" class="url" for="date tz" translate="no"></output><div class="buttons"><button type="submit" class="primary" id="go">发送请求</button><button type="button" id="copy">复制 curl</button></div></div>
 <noscript><p class="note">控制台需要 JavaScript。也可以直接打开 <a href="{API}/api/v1/calendar/today">{API}/api/v1/calendar/today</a>。</p></noscript>
