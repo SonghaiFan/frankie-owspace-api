@@ -26,6 +26,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Build introduction only
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 site/build.py
       - uses: actions/configure-pages@v5
       - name: Apply and verify shared series footer

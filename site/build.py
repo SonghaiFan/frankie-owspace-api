@@ -2,16 +2,26 @@
 """Build the OWSPACE Archive integration introduction; no app data or archive files."""
 from pathlib import Path
 import argparse,html,shutil,json,base64
-from urllib.request import urlopen
+import os
+from urllib.request import Request, urlopen
 
+FOOTER_RAW = "https://raw.githubusercontent.com/SonghaiFan/SonghaiFan/main/assets/footers/frankie.html"
 FOOTER_URL = "https://api.github.com/repos/SonghaiFan/SonghaiFan/contents/assets/footers/frankie.html"
+
+def fetch_footer():
+ """Raw CDN first (no API rate limit); authenticated contents API as fallback."""
+ try:
+  with urlopen(FOOTER_RAW,timeout=30) as response:return response.read().decode()
+ except Exception:
+  headers={'Authorization':f"Bearer {os.environ['GITHUB_TOKEN']}"} if os.environ.get('GITHUB_TOKEN') else {}
+  with urlopen(Request(FOOTER_URL,headers=headers),timeout=30) as response:return base64.b64decode(json.load(response)["content"]).decode()
 
 def build(repo,out,footer_source=None):
  out.mkdir(parents=True,exist_ok=True);(out/'media').mkdir(exist_ok=True);shutil.copyfile(repo/'site/assets/preview.png',out/'media/preview.png');(out/'.nojekyll').touch();
  if footer_source:
   shared_footer=Path(footer_source).read_text()
  else:
-  with urlopen(FOOTER_URL,timeout=30) as response:shared_footer=base64.b64decode(json.load(response)["content"]).decode()
+  shared_footer=fetch_footer()
  if shared_footer.count('<!-- series-footer:start -->')!=1 or shared_footer.count('<!-- series-footer:end -->')!=1:
   raise ValueError('Invalid shared Frankie footer template')
  for lang in ['en','zh']:
