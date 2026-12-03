@@ -6,8 +6,7 @@ browser, so it doubles as a cross-origin check. The archive viewer app (/preview
 and the API service are not part of this build.
 """
 from pathlib import Path
-import datetime as dt, hashlib, html, re, shutil
-from urllib.parse import urlencode
+import hashlib, re, shutil, sys
 
 BASE = 'https://songhaifan.github.io/frankie-owspace-api/'
 REPO = 'https://github.com/SonghaiFan/frankie-owspace-api'
@@ -19,29 +18,32 @@ def _hash(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
 
 
-def _thumb(d):
-    """Same wsrv.nl proxy the API returns as imageUrl, sized down for the hero."""
-    src = f'http://img.owspace.com/Public/uploads/Download/{d.year}/{d:%m%d}.jpg'
-    return 'https://wsrv.nl/?' + urlencode({'url': src, 'w': '420', 'output': 'webp', 'q': '80'})
+# Hero leaves: special days picked from the local OWSPACE archive (data/images, gitignored),
+# one of each page style 2016-2026 (incl. two 2022 portrait pages), shipped as small grayscale
+# thumbnails so the hero never depends on a third-party proxy. Column-major, 3 columns x 4;
+# the middle column is offset half a leaf, so its second leaf (王小波 70th birthday) sits at the
+# sheet centre, which is the visible centre of a phone.
+# Regenerate from the originals: python3 site/landing.py --leaves data/images
+LEAVES = [('2016-02-14', 638), ('2023-09-29', 638), ('2019-10-01', 638), ('2024-12-25', 680),
+          ('2026-01-01', 646), ('2022-05-13', 641), ('2023-12-22', 638), ('2020-02-29', 641),
+          ('2022-02-01', 641), ('2022-05-24', 641), ('2025-12-31', 646), ('2021-02-12', 641)]
+LEAF_W = 440
 
 
-def _leaves(cols=8, rows=5):
-    """Real daily calendar images laid out as a table of leaves (decorative)."""
-    out, n = [], 0
-    for c in range(cols):
-        cells = []
-        for r in range(rows):
-            if (c * rows + r) % 7 == 4:  # leave gaps so the black table shows through
-                cells.append('<i class="leaf gap"></i>')
-                continue
-            # ponytail: fixed 2025 dates, all verified 200 on 2026-12-03; a vanished one hides itself.
-            d = dt.date(2025, 1, 3) + dt.timedelta(days=11 * n)
-            dim = ' dim' if n % 5 == 2 else ''
-            cells.append(f'<img class="leaf{dim}" src="{html.escape(_thumb(d))}" width="420" height="617" alt="" decoding="async" '
-                         f'onerror="this.style.visibility=\'hidden\'">')
-            n += 1
-        out.append('<span class="col">' + ''.join(cells) + '</span>')
-    return ''.join(out)
+def make_leaves(archive, assets):
+    from PIL import Image  # maintenance only; the Pages build never imports PIL
+    for d, _ in LEAVES:
+        im = Image.open(Path(archive) / d[:4] / f'{d}.jpg').convert('L')
+        im = im.resize((LEAF_W, round(im.height * LEAF_W / im.width)), Image.LANCZOS)
+        im.save(Path(assets) / f'leaf-{d}.webp', 'WEBP', quality=70, method=6)
+        print(d, im.size)
+
+
+def _leaves(pre):
+    """Real calendar leaves on the black table (decorative)."""
+    imgs = [f'<img class="leaf" src="{pre}media/leaf-{d}.webp" width="{LEAF_W}" height="{h}" alt=""'
+            + (' fetchpriority="high">' if i == 5 else ' decoding="async">') for i, (d, h) in enumerate(LEAVES)]
+    return ''.join('<span class="col">' + ''.join(imgs[c:c + 4]) + '</span>' for c in (0, 4, 8))
 
 
 def redesign(repo, out):
@@ -65,13 +67,13 @@ def redesign(repo, out):
 <meta name="theme-color" content="#000">
 <link rel="canonical" href="{BASE}">
 <meta property="og:title" content="OWSPACE Archive · {title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{BASE}"><meta property="og:image" content="{BASE}media/preview.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="{API}"><link rel="preconnect" href="https://wsrv.nl"><link rel="stylesheet" href="{pre}landing.css?v={csshash}">
+<link rel="preconnect" href="{API}"><link rel="stylesheet" href="{pre}landing.css?v={csshash}">
 <script src="{pre}console.js?v={jshash}" defer></script></head>
 <body><a class="skip" href="#console">跳至 API 控制台</a>
 <header class="masthead"><a class="brand" href="{pre}" translate="no">OWSPACE Archive</a><nav aria-label="主导航"><a href="{API}/preview">档案阅读器</a><a href="{API}/docs">API 文档</a><a href="{REPO}" translate="no">GitHub</a></nav></header>
 <main id="main">
 <section class="hero" aria-labelledby="title">
-<div class="leaves" aria-hidden="true"><div class="sheet">{_leaves()}</div></div>
+<div class="leaves" aria-hidden="true"><div class="sheet">{_leaves(pre)}</div></div>
 <div class="hero-copy">
 <h1 id="title">单向历<br><span translate="no">REST API</span></h1>
 <div class="hero-cta"><a class="cta primary" href="#console">API 控制台</a><a class="cta" href="{API}/preview">档案阅读器 ↗</a></div>
@@ -118,3 +120,7 @@ def redesign(repo, out):
 {shared}
 </body></html>'''
         path.write_text(body)
+
+
+if __name__ == '__main__' and sys.argv[1:2] == ['--leaves']:
+    make_leaves(sys.argv[2], Path(__file__).parent / 'assets')

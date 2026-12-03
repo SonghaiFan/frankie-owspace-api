@@ -9,5 +9,5 @@
     "sources"
   ],
   "research": "RESEARCH.md",
-  "note": "Hero leaves are real calendar images via the wsrv.nl proxy, built in landing.py (_leaves); nothing committed. One real reader screenshot below. See DESIGN.md (印刷台面首屏)."
+  "note": "Hero leaves are 12 local grayscale thumbnails (site/assets/leaf-*.webp) of special days from the local OWSPACE archive, listed in landing.py LEAVES. One real reader screenshot below. See DESIGN.md (特殊日子拼贴)."
 }

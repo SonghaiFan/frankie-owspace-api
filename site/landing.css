@@ -1,6 +1,7 @@
 /* OWSPACE Archive introduction. Black and white only: neutral greys (r=g=b) for separation, grayscale images, no hue anywhere.
    Square everything: no border-radius on any visible element of the page. The shared Frankie footer banner is left exactly as shipped. States read by text, glyph and fill (✓ / ! box / ✕ inverted), never by colour.
-   Hero: real daily calendar images, grayscale, scattered on a black table; title and two entries sit on the table itself. */
+   Hero: twelve real calendar leaves (local grayscale thumbnails of special days, one per page style) staggered on a black table; title and two entries sit on the table itself.
+   The middle leaf is pinned to the visible centre at every width, so no viewport can open a black hole there. */
 :root{color-scheme:light dark;--paper:#fff;--ink:#000;--muted:#555;--faint:#5e5e5e;--line:#d4d4d4;--tint:#f2f2f2;
  --table:#000;--on-dark:#fff;--dark-muted:#bdbdbd;--dark-line:rgba(255,255,255,.55);--focus:var(--ink);
  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -27,20 +28,19 @@ p{margin:0 0 1em}
 
 /* Hero: real leaves on a black table, cropped by every edge; the light page cuts in below */
 .hero{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:flex-end;min-height:clamp(560px,calc(100svh - 96px),940px);padding:120px 0 72px;background:var(--table);color:var(--on-dark);--focus:var(--on-dark)}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#000 0,rgba(0,0,0,.85) 64px,rgba(0,0,0,0) 150px),linear-gradient(0deg,#000 0,rgba(0,0,0,.9) 24%,rgba(0,0,0,0) 58%),linear-gradient(90deg,rgba(0,0,0,.75) 0,rgba(0,0,0,0) 55%)}
-.leaves{position:absolute;inset:0;z-index:-2;pointer-events:none}
-.sheet{position:absolute;left:56%;top:44%;display:flex;gap:56px;transform:translate(-50%,-50%) rotate(-30deg) scale(var(--s,1))}
-.col{display:flex;flex-direction:column;gap:56px}.col:nth-child(even){margin-top:180px}
-.leaf{display:block;width:210px;height:308px;object-fit:cover;background:#e5e5e5;box-shadow:0 28px 50px -28px #000;filter:grayscale(1)}
-.leaf.dim{filter:grayscale(1) brightness(.42)}
-.leaf.gap{visibility:hidden}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#000 0,rgba(0,0,0,.85) 72px,rgba(0,0,0,0) 160px),linear-gradient(0deg,#000 0,rgba(0,0,0,.88) 22%,rgba(0,0,0,0) 50%),linear-gradient(90deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.5) 28%,rgba(0,0,0,0) 50%)}
+.leaves{position:absolute;inset:0;z-index:-2;pointer-events:none;--w:248px;--g:28px;--x:63%;--y:48%}
+.sheet{position:absolute;left:var(--x);top:var(--y);display:flex;align-items:center;gap:var(--g);transform:translate(-50%,-50%) rotate(-24deg)}
+.col{display:flex;flex-direction:column;gap:var(--g)}
+.col:nth-child(2){transform:translateY(calc(var(--w) * .73 + var(--g) / 2))}
+.leaf{display:block;width:var(--w);height:auto;background:#e5e5e5}
 
 /* Title and the only two entries, set directly on the table */
 .hero-copy{display:flex;flex-direction:column;gap:32px;width:min(1120px,calc(100% - 48px));margin-inline:auto}
 .hero h1{margin:0;font-size:clamp(48px,7vw,88px);line-height:1.04;font-weight:600;letter-spacing:-.02em;color:var(--on-dark);text-shadow:0 2px 24px rgba(0,0,0,.8)}
 .hero h1 span{display:block;margin-top:4px;font-size:.6em;font-weight:500;letter-spacing:-.01em;color:var(--dark-muted)}
 .hero-cta{display:flex;flex-wrap:wrap;gap:10px}
-.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:1px solid var(--dark-line);background:rgba(0,0,0,.55);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap;color:var(--on-dark);transition:background-color .15s,border-color .15s,color .15s}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:1px solid var(--dark-line);background:rgba(0,0,0,.8);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap;color:var(--on-dark);transition:background-color .15s,border-color .15s,color .15s}
 .cta:hover{color:var(--on-dark);border-color:var(--on-dark)}
 .cta.primary{background:var(--on-dark);border-color:var(--on-dark);color:#000}.cta.primary:hover{background:#d9d9d9;color:#000}
 .cta:active{transform:translateY(1px)}
@@ -106,12 +106,13 @@ pre{margin:0;flex:1;min-width:0;font-size:12.5px;line-height:1.65;white-space:pr
 .notes p{margin:0 0 .6em;text-wrap:pretty}
 .notes code{font-size:.92em}
 
-@media(max-width:900px){.console-grid{grid-template-columns:1fr;gap:32px}.hero{--s:.8}.reader{grid-template-columns:1fr;gap:24px;margin-top:96px}.reader-shot{justify-self:start}}
+@media(max-width:900px){.console-grid{grid-template-columns:1fr;gap:32px}.leaves{--w:200px;--g:22px;--x:62%;--y:46%}.reader{grid-template-columns:1fr;gap:24px;margin-top:96px}.reader-shot{justify-self:start}}
 @media(max-width:560px){
  .masthead,main>section:not(.hero){width:calc(100% - 32px)}
  .masthead{min-height:60px}.masthead nav{gap:16px}.brand{font-size:15px}
- .hero{--s:.6;padding:96px 0 40px;min-height:clamp(540px,calc(100svh - 72px),760px)}.sheet{left:50%;top:34%}
- .hero::after{background:linear-gradient(var(--table) 0,rgba(0,0,0,.85) 56px,rgba(0,0,0,0) 130px),linear-gradient(0deg,var(--table) 0,rgba(0,0,0,.93) 40%,rgba(0,0,0,0) 74%)}
+ .hero{padding:96px 0 40px;min-height:clamp(540px,calc(100svh - 72px),760px)}
+ .leaves{--w:clamp(124px,40vw,168px);--g:14px;--x:50%;--y:38%}
+ .hero::after{background:linear-gradient(var(--table) 0,rgba(0,0,0,.85) var(--top,64px),rgba(0,0,0,0) calc(var(--top,64px) + 64px)),linear-gradient(0deg,var(--table) 0,rgba(0,0,0,.92) 30%,rgba(0,0,0,0) 54%)}
  .hero-copy{width:calc(100% - 32px);gap:24px}.hero-cta .cta{flex:1 1 auto}
  .console{padding-top:40px}.console-head{margin-bottom:28px}.console-head h2{font-size:24px}
  .buttons button{flex:1}
@@ -119,5 +120,5 @@ pre{margin:0;flex:1;min-width:0;font-size:12.5px;line-height:1.65;white-space:pr
  pre{max-height:360px}
  .notes{margin:80px 0 48px}
 }
-@media(max-width:350px){.masthead{flex-wrap:wrap;gap:0;padding:8px 0}.masthead nav{gap:14px}.hero-cta{flex-direction:column}}
+@media(max-width:350px){.hero{--top:92px}.masthead{flex-wrap:wrap;gap:0;padding:8px 0}.masthead nav{gap:14px}.hero-cta{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
