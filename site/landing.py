@@ -7,6 +7,7 @@ and the API service are not part of this build.
 """
 from pathlib import Path
 import datetime as dt, hashlib, html, re, shutil
+from urllib.parse import urlencode
 
 BASE = 'https://songhaifan.github.io/frankie-owspace-api/'
 REPO = 'https://github.com/SonghaiFan/frankie-owspace-api'
@@ -18,25 +19,27 @@ def _hash(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
 
 
-WEEK = '一二三四五六日'
-MONTH = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二']
+def _thumb(d):
+    """Same wsrv.nl proxy the API returns as imageUrl, sized down for the hero."""
+    src = f'http://img.owspace.com/Public/uploads/Download/{d.year}/{d:%m%d}.jpg'
+    return 'https://wsrv.nl/?' + urlencode({'url': src, 'w': '420', 'output': 'webp', 'q': '80'})
 
 
 def _leaves(cols=8, rows=5):
-    """Original typeset calendar leaves for the hero table (decorative, real dates)."""
-    out = []
+    """Real daily calendar images laid out as a table of leaves (decorative)."""
+    out, n = [], 0
     for c in range(cols):
         cells = []
         for r in range(rows):
-            i = c * rows + r
-            if i % 7 == 4:  # leave gaps so the black table shows through
+            if (c * rows + r) % 7 == 4:  # leave gaps so the black table shows through
                 cells.append('<i class="leaf gap"></i>')
                 continue
-            d = dt.date(2026, 1, 1) + dt.timedelta(days=(i * 37) % 365)
-            dark = ' dark' if i % 5 == 2 else ''
-            cells.append(f'<i class="leaf{dark}"><b class="lt"><span>{d:%Y.%m.%d}</span><span>周{WEEK[d.weekday()]}</span></b>'
-                         f'<b class="ln">{d.day}</b><b class="lm">{MONTH[d.month - 1]}月</b>'
-                         f'<b class="lp">GET /calendar/{d.isoformat()}</b></i>')
+            # ponytail: fixed 2025 dates, all verified 200 on 2026-12-03; a vanished one hides itself.
+            d = dt.date(2025, 1, 3) + dt.timedelta(days=11 * n)
+            dim = ' dim' if n % 5 == 2 else ''
+            cells.append(f'<img class="leaf{dim}" src="{html.escape(_thumb(d))}" width="420" height="617" alt="" decoding="async" '
+                         f'onerror="this.style.visibility=\'hidden\'">')
+            n += 1
         out.append('<span class="col">' + ''.join(cells) + '</span>')
     return ''.join(out)
 
@@ -62,17 +65,16 @@ def redesign(repo, out):
 <meta name="theme-color" content="#0b0b0a">
 <link rel="canonical" href="{BASE}">
 <meta property="og:title" content="OWSPACE Archive · {title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{BASE}"><meta property="og:image" content="{BASE}media/preview.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="{API}"><link rel="stylesheet" href="{pre}landing.css?v={csshash}">
+<link rel="preconnect" href="{API}"><link rel="preconnect" href="https://wsrv.nl"><link rel="stylesheet" href="{pre}landing.css?v={csshash}">
 <script src="{pre}console.js?v={jshash}" defer></script></head>
 <body><a class="skip" href="#console">跳至 API 控制台</a>
 <header class="masthead"><a class="brand" href="{pre}" translate="no">OWSPACE Archive</a><nav aria-label="主导航"><a href="{API}/preview">档案阅读器</a><a href="{API}/docs">API 文档</a><a href="{REPO}" translate="no">GitHub</a></nav></header>
 <main id="main">
 <section class="hero" aria-labelledby="title">
 <div class="leaves" aria-hidden="true"><div class="sheet">{_leaves()}</div></div>
-<div class="cover">
-<p class="cover-brand"><span translate="no">/api/v1/calendar</span><span>只读 · 免密钥 · 可跨域</span></p>
+<div class="hero-copy">
 <h1 id="title">单向历<br><span translate="no">REST API</span></h1>
-<div class="cover-cta"><a class="cta primary" href="#console">API 控制台</a><a class="cta" href="{API}/preview">档案阅读器 ↗</a></div>
+<div class="hero-cta"><a class="cta primary" href="#console">API 控制台</a><a class="cta" href="{API}/preview">档案阅读器 ↗</a></div>
 </div>
 </section>
 

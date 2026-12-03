@@ -28,4 +28,4 @@ The later story brief supersedes the initial three-image-chapter plan above. The
 
 ## Print-table hero, 2026-12-03
 
-No new raster assets. The hero calendar leaves are original HTML/CSS typography generated in `landing.py`. The user's reference photo guided composition only and is not committed, copied or traced. `preview.png` remains the only image in the body.
+No raster assets added to the repository. The hero shows 34 real daily calendar images (fixed 2025 dates), hotlinked through the same wsrv.nl proxy the API returns as `imageUrl`, at 420px WebP. Calendar content and images belong to OWSPACE; the page's attribution line covers them. The user's reference photo guided composition only and is not committed, copied or traced. `preview.png` remains the only local image in the body.

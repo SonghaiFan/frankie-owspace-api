@@ -1,6 +1,6 @@
 {
   "name": "OWSPACE Archive",
-  "direction": "black print-table hero of original calendar leaves, then the minimal REST API console and archive reader entry",
+  "direction": "black print-table hero of real daily calendar images, title and entries set on the table, then the minimal REST API console and archive reader entry",
   "hero": "media/preview.png",
   "heroCount": 1,
   "chapters": [
@@ -9,5 +9,5 @@
     "sources"
   ],
   "research": "RESEARCH.md",
-  "note": "Hero leaves are typeset in landing.py (_leaves), no raster; one real reader screenshot below. See DESIGN.md (印刷台面首屏)."
+  "note": "Hero leaves are real calendar images via the wsrv.nl proxy, built in landing.py (_leaves); nothing committed. One real reader screenshot below. See DESIGN.md (印刷台面首屏)."
 }
