@@ -1,0 +1,6 @@
+{
+  "name": "owspace-calendar-images",
+  "compatibility_date": "2026-12-04",
+  "assets": { "directory": "./.archive-public" },
+  "workers_dev": true
+}

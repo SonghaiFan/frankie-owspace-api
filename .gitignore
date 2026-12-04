@@ -10,3 +10,9 @@ __pycache__/
 
 # Generated GitHub Pages landing preview
 _site/
+
+# Generated image CDN files and API lookup
+/.archive-public/
+/.archive-build-*/
+/data/calendar-images.json
+/.wrangler/

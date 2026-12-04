@@ -14,7 +14,7 @@
 curl -s 'https://owspace-api.songhai.site/api/v1/calendar/2025-01-01'
 ```
 
-返回 `date`、`sourceUrl`、`imageUrl`（wsrv.nl WebP 代理）与 `attribution`。`/api/v1/calendar/today?timezone=Asia/Shanghai` 按 IANA 时区取当天；`/api/v1/calendar/YYYY-MM-DD/image` 302 重定向到图片。无效日期或时区返回 `400 INVALID_INPUT`。元数据不请求上游，响应标注 `availability: "unverified"`——日期有效不代表图片已发布，缺失或未来日期可能在图片代理处 404。
+返回 `date`、`sourceUrl`、`imageUrl` 与 `attribution`。配置了静态图库时，收录日期返回 `availability: "archived"`、`imageKind`（`original`、`recreated` 或 `restored`）和 `imageSourceUrl`。其他日期返回原有图片代理链接。`/api/v1/calendar/today?timezone=Asia/Shanghai` 按 IANA 时区取当天；`/api/v1/calendar/YYYY-MM-DD/image` 302 重定向到图片。无效日期或时区返回 `400 INVALID_INPUT`。对于图库之外的日期，元数据不请求上游，响应标注 `availability: "unverified"`——日期有效不代表图片已发布，缺失或未来日期可能在图片代理处 404。
 
 [在线控制台试一试](https://songhaifan.github.io/frankie-owspace-api/) · [OpenAPI](https://owspace-api.songhai.site/openapi.json)
 
@@ -105,3 +105,14 @@ curl -s 'http://127.0.0.1:3000/api/v1/calendar/2022-05-13/text'
 <!-- series-footer:end -->
 
 <p align="right"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/brand/signature-dark.svg"><img src=".github/brand/signature-light.svg" width="90" alt="Frankie"></picture></p>
+
+### 静态图片部署
+
+从本地原图目录与带有 PNG provenance 元数据的复刻目录构建，生成静态文件和 API 查找索引。
+
+```sh
+python3 scripts/prepare-image-archive.py /path/to/images /path/to/generated
+npx --yes wrangler@4.171.0 deploy
+```
+
+将 `OWSPACE_IMAGE_BASE` 设置为 Wrangler 输出的公网 URL。部署 Node API 时保留生成的 `data/calendar-images.json`。更新图库时，先上传静态文件，再用同一批次的索引部署 API。

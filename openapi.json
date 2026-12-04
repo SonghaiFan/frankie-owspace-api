@@ -3,7 +3,7 @@
   "info": {
     "title": "OWSPACE Archive",
     "version": "1.0.0",
-    "description": "Integrate OWSPACE (单向历) calendar images into your own app using date metadata and image redirects. Self-hostable, read-only API; /preview is an integration demo. Image links are generated without upstream availability verification. The text endpoint reads an optional precomputed OCR archive. Calendar content and images belong to OWSPACE (单向空间). This is a non-profit, unofficial project maintained by community enthusiasts. Please support the official OWSPACE calendar: https://www.owspace.com/calendar.html"
+    "description": "Integrate OWSPACE (单向历) calendar images into your own app using date metadata and image redirects. Self-hostable, read-only API; /preview is an integration demo. Archived dates link to hosted images. Upstream links for other dates are unverified. The text endpoint reads an optional precomputed OCR archive. Calendar content and images belong to OWSPACE (单向空间). This is a non-profit, unofficial project maintained by community enthusiasts. Please support the official OWSPACE calendar: https://www.owspace.com/calendar.html"
   },
   "paths": {
     "/api/v1/calendar/today": {
@@ -22,7 +22,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Generated image links; upstream availability is not checked",
+            "description": "Image links and archive provenance when available",
             "content": {
               "application/json": {
                 "schema": {
@@ -85,7 +85,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Generated image links; upstream availability is not checked",
+            "description": "Image links and archive provenance when available",
             "content": {
               "application/json": {
                 "schema": {
@@ -220,7 +220,23 @@
             "type": "string"
           },
           "availability": {
-            "type": "string"
+            "type": "string",
+            "enum": ["archived", "unverified"]
+          },
+          "imageKind": {
+            "type": "string",
+            "enum": ["original", "recreated", "restored"],
+            "description": "Present for images served from the local archive."
+          },
+          "imageSourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Source of the archived image or reference for a recreated page."
+          },
+          "imageReferenceDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Calendar page used as a layout reference for a recreated or restored image."
           }
         }
       }

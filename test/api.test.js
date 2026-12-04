@@ -117,3 +117,42 @@ test('text API reads prepared OCR and reports missing or uncertain text', async 
   await assertError('2024-03-03', 404, 'TEXT_NOT_FOUND');
   await assertError('2024-03-04', 404, 'TEXT_NOT_FOUND');
 });
+
+test('hosted images use archive URLs and retain image provenance', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'owspace-images-'));
+  const index = join(dir, 'images.json');
+  await writeFile(index, JSON.stringify({
+    '2024-03-14': {
+      path: 'calendar/2024-03-14.png',
+      kind: 'recreated',
+      sourceUrl: 'https://example.com/quote',
+      text: { quote: 'Sample quote.', motto: null, author: null, source: null },
+    },
+  }));
+  process.env.OWSPACE_IMAGE_BASE = 'https://images.example.com/archive';
+  process.env.OWSPACE_IMAGE_INDEX = index;
+  const server = createApp();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => {
+    await new Promise(resolve => server.close(resolve));
+    delete process.env.OWSPACE_IMAGE_BASE;
+    delete process.env.OWSPACE_IMAGE_INDEX;
+    await rm(dir, { recursive: true, force: true });
+  });
+  const base = `http://127.0.0.1:${server.address().port}/api/v1/calendar/`;
+  const metadata = await (await fetch(base + '2024-03-14')).json();
+  assert.equal(metadata.availability, 'archived');
+  assert.equal(metadata.imageKind, 'recreated');
+  assert.equal(metadata.imageSourceUrl, 'https://example.com/quote');
+  assert.equal(metadata.imageUrl, 'https://images.example.com/archive/calendar/2024-03-14.png');
+  assert.equal(metadata.text, undefined);
+  const image = await fetch(base + '2024-03-14/image', { method: 'HEAD', redirect: 'manual' });
+  assert.equal(image.status, 302);
+  assert.equal(image.headers.get('location'), metadata.imageUrl);
+  const text = await (await fetch(base + '2024-03-14/text')).json();
+  assert.equal(text.imageUrl, metadata.imageUrl);
+  assert.equal(text.quote, 'Sample quote.');
+  const other = await (await fetch(base + '2099-12-30')).json();
+  assert.equal(other.availability, 'unverified');
+  assert.match(other.imageUrl, /^https:\/\/wsrv\.nl/);
+});
