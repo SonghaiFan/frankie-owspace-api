@@ -134,7 +134,7 @@
     },
     "/api/v1/calendar/{date}/text": {
       "get": {
-        "summary": "Get calendar text and review status",
+        "summary": "Get calendar text",
         "parameters": [
           {
             "name": "date",
@@ -174,40 +174,16 @@
     "schemas": {
       "CalendarText": {
         "type": "object",
-        "required": ["date", "motto", "quote", "author", "source", "imageUrl", "attribution", "review"],
+        "required": ["date", "motto", "quote", "author", "source", "imageUrl"],
+        "additionalProperties": false,
         "properties": {
           "date": { "type": "string", "format": "date" },
           "motto": { "type": "string", "nullable": true },
           "quote": { "type": "string", "nullable": true },
           "author": { "type": "string", "nullable": true },
           "source": { "type": "string", "nullable": true },
-          "imageUrl": { "type": "string", "format": "uri" },
-          "attribution": { "type": "string" },
-          "review": {
-            "type": "object",
-            "required": ["dateStatus", "fields"],
-            "properties": {
-              "dateStatus": {
-                "type": "string",
-                "enum": ["visual_match", "ocr_date_match", "ocr_date_partial", "no_printed_date_evidence"]
-              },
-              "fields": {
-                "type": "object",
-                "required": ["motto", "quote", "author", "source"],
-                "properties": {
-                  "motto": { "$ref": "#/components/schemas/TextFieldStatus" },
-                  "quote": { "$ref": "#/components/schemas/TextFieldStatus" },
-                  "author": { "$ref": "#/components/schemas/TextFieldStatus" },
-                  "source": { "$ref": "#/components/schemas/TextFieldStatus" }
-                }
-              }
-            }
-          }
+          "imageUrl": { "type": "string", "format": "uri" }
         }
-      },
-      "TextFieldStatus": {
-        "type": "string",
-        "enum": ["visually_transcribed", "visually_absent", "ocr_agreement", "ocr_candidate", "needs_review", "missing", "layout_review_required"]
       },
       "Calendar": {
         "type": "object",

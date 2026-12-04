@@ -24,7 +24,7 @@ function loadArchive() {
   return archive;
 }
 
-export async function calendarText({ date, imageUrl, attribution }) {
+export async function calendarText({ date, imageUrl }) {
   let entries;
   try {
     entries = await loadArchive();
@@ -43,12 +43,8 @@ export async function calendarText({ date, imageUrl, attribution }) {
   const fields = Object.fromEntries(textFields.map(field => [
     field, typeof entry[field]?.text === 'string' ? entry[field].text : null,
   ]));
-  const statuses = Object.fromEntries(textFields.map(field => {
-    const status = entry[field]?.status;
-    return [field, fieldStatuses.includes(status) ? status : 'missing'];
-  }));
   return {
     status: 200,
-    body: { date, ...fields, imageUrl, attribution, review: { dateStatus: entry.dateStatus, fields: statuses } },
+    body: { date, ...fields, imageUrl },
   };
 }

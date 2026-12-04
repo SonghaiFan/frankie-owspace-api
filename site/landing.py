@@ -83,7 +83,7 @@ def redesign(repo, out):
 </section>
 
 <section class="console" id="console" aria-labelledby="console-title" data-api="{API}">
-<div class="console-head"><h2 id="console-title">API 控制台</h2><p>{desc} 选择文字端点可查询 OCR 整理后的摘抄与核对状态。</p></div>
+<div class="console-head"><h2 id="console-title">API 控制台</h2><p>{desc} 选择文字端点可查询宜忌、摘抄、作者与出处。</p></div>
 <div class="console-grid">
 <form class="req" id="req" novalidate>
 <fieldset class="endpoints"><legend class="sr">端点</legend>

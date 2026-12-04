@@ -44,7 +44,7 @@ curl -s 'http://127.0.0.1:3000/api/v1/calendar/2022-05-13/text'
 
 默认读取本地 `data/calendar-text.json`，也可用 `OWSPACE_TEXT_FILE` 指定其他导出文件。文件载入后在进程内复用，更换档案后重启服务。Git 排除本地档案；发布文字 API 时，从包含获准公开的 `data/calendar-text.json` 的发布目录执行 Vercel CLI 部署。Git 自动部署无法读取本地导出文件。
 
-响应含 `date`、`motto`（宜忌）、`quote`、`author`、`source`、`imageUrl`、`attribution` 和 `review`。缺失或暂停使用的字段为 `null`。`review.dateStatus` 反映印面日期核对状态，`review.fields` 标明各字段是目视转录、OCR 候选或仍需复核。两次 OCR 一致也可能有误。
+响应含 `date`、`motto`（宜忌）、`quote`（摘抄）、`author`（作者）、`source`（出处）和 `imageUrl`（图片链接）。缺失或暂停使用的文字字段为 `null`。
 
 日期无效返回 `400 INVALID_INPUT`。该日无可用文字返回 `404 TEXT_NOT_FOUND`，印面日期冲突或不明确返回 `409 TEXT_DATE_UNCERTAIN`，实例缺少可读档案返回 `503 TEXT_UNAVAILABLE`。
 

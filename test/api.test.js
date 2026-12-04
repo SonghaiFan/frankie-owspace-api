@@ -104,13 +104,10 @@ test('text API reads prepared OCR and reports missing or uncertain text', async 
   assert.equal(response.headers.get('access-control-allow-origin'), '*');
   assert.equal(response.headers.get('cache-control'), 'no-store');
   const { imageUrl, attribution } = await (await fetch(`${base}2024-02-29`)).json();
+  assert.match(attribution, /OWSPACE/);
   assert.deepEqual(await response.json(), {
     date: '2024-02-29', motto: '样例宜忌记录', quote: 'A test transcription.',
-    author: null, source: null, imageUrl, attribution,
-    review: {
-      dateStatus: 'visual_match',
-      fields: { motto: 'visually_transcribed', quote: 'ocr_agreement', author: 'layout_review_required', source: 'missing' },
-    },
+    author: null, source: null, imageUrl,
   });
   const head = await get('2024-02-29', { method: 'HEAD' });
   assert.equal(head.status, 200);
