@@ -6,7 +6,7 @@ browser, so it doubles as a cross-origin check. The archive viewer app (/preview
 and the API service are not part of this build.
 """
 from pathlib import Path
-import hashlib, re, shutil, sys
+import hashlib, html, re, shutil, sys
 
 BASE = 'https://songhaifan.github.io/frankie-owspace-api/'
 REPO = 'https://github.com/SonghaiFan/frankie-owspace-api'
@@ -48,6 +48,29 @@ def _leaves(pre):
     return ''.join('<span class="col">' + ''.join(imgs[c:c + 4]) * 3 + '</span>' for c in (0, 4, 8))
 
 
+def lockup(home):
+    """Frankie API family lockup on one line: the vetted handwritten signature (site/frankie-signature.svg, a
+    verbatim copy of frankie-tarot-api/public/frankie-signature.svg) tight against tracked API, a one-pixel
+    divider, then this product, Calendar. Inlined so the signature takes the masthead colour via currentColor."""
+    d = re.search(r'<path d="([^"]+)"', (Path(__file__).parent / 'frankie-signature.svg').read_text()).group(1)
+    sig = ('<svg class="sig" viewBox="0 0 481 164" width="72" height="25" fill="currentColor" fill-rule="evenodd" '
+           f'clip-rule="evenodd" aria-hidden="true" focusable="false"><path d="{d}"/></svg>')
+    return (f'<a class="lockup" href="{home}" aria-label="Frankie API · Calendar" translate="no">{sig}'
+            '<span class="lockup-api" aria-hidden="true">API</span><span class="lockup-rule" aria-hidden="true"></span>'
+            '<span class="lockup-product" aria-hidden="true">Calendar</span></a>')
+
+
+def _examples():
+    """The two integrations the retired /docs page taught, as runnable copies against the public API."""
+    js = (f"const res = await fetch('{API}/api/v1/calendar/today?timezone=Asia/Shanghai');\n"
+          "if (!res.ok) throw new Error((await res.json()).error.code);\n"
+          "const { date, imageUrl, attribution } = await res.json();\n"
+          "// 渲染 imageUrl，保留 attribution；图片可能 404，准备占位。")
+    embed = (f'<img src="{API}/api/v1/calendar/today/image?timezone=Asia%2FShanghai"\n'
+             '     alt="今日单向历">\n<p>日历内容与图片归 OWSPACE（单向空间）所有。</p>')
+    return html.escape(js, quote=False), html.escape(embed, quote=False)
+
+
 def redesign(repo, out):
     site = repo / 'site'
     shutil.copy(site / 'landing.css', out / 'landing.css')
@@ -61,6 +84,7 @@ def redesign(repo, out):
         path = out / 'zh/index.html' if legacy_zh else out / 'index.html'
         shared = re.search('<nav class="family".*?</nav>', path.read_text(), re.S).group(0)
         pre = '../' if legacy_zh else './'
+        js_example, html_example = _examples()
         title = '单向历 REST API'
         desc = '按日期返回单向历的图片链接与元数据。只读，免密钥，可跨域调用。'
         body = f'''<!doctype html>
@@ -72,12 +96,12 @@ def redesign(repo, out):
 <link rel="preconnect" href="{API}"><link rel="stylesheet" href="{pre}landing.css?v={csshash}">
 <script src="{pre}console.js?v={jshash}" defer></script></head>
 <body><a class="skip" href="#console">跳至 API 控制台</a>
-<header class="masthead"><a class="brand" href="{pre}" translate="no">OWSPACE Archive</a><nav aria-label="主导航"><a href="{API}/preview">档案阅读器</a><a href="{API}/docs">API 文档</a><a href="{REPO}" translate="no">GitHub</a></nav></header>
+<header class="masthead"><div class="mast-row">{lockup(pre)}<nav aria-label="主导航"><a href="{API}/preview">档案阅读器</a><a href="#integrate">接入示例</a><a href="{REPO}" translate="no">GitHub</a></nav></div></header>
 <main id="main">
 <section class="hero" aria-labelledby="title">
 <div class="leaves" aria-hidden="true"><div class="sheet">{_leaves(pre)}</div></div>
 <div class="hero-copy">
-<h1 id="title">电子版单向历<br><span translate="no">REST API</span></h1>
+<div class="title"><p class="brand" translate="no">OWSPACE Archive</p><h1 id="title">电子版单向历<br><span translate="no">REST API</span></h1></div>
 <div class="hero-cta"><a class="cta primary" href="#console">API 控制台</a><a class="cta" href="{API}/preview">档案阅读器 ↗</a></div>
 </div>
 </section>
@@ -106,6 +130,14 @@ def redesign(repo, out):
 <div class="meta"><span class="status" id="status" data-kind="idle">未请求</span><span id="timing"></span><span id="ctype"></span><span id="cors"></span></div>
 <div class="body"><pre id="out" tabindex="0" aria-label="响应内容">按「发送请求」调用线上 API。</pre><figure class="shot" id="shot" hidden><img id="img" alt="" decoding="async"><figcaption id="cap"></figcaption></figure></div>
 </div>
+</div>
+</section>
+
+<section class="integrate" id="integrate" aria-labelledby="integrate-title">
+<div class="integrate-head"><h2 id="integrate-title">接入示例</h2><p>前端可直接调用。JSON 交给你的界面排版，<code translate="no">/image</code> 可直接嵌入。自部署需 Node.js 22+，执行 <code translate="no">npm start</code>，并替换下方的域名。</p></div>
+<div class="snippets">
+<figure><figcaption>JavaScript</figcaption><pre translate="no"><code>{js_example}</code></pre></figure>
+<figure><figcaption>HTML</figcaption><pre translate="no"><code>{html_example}</code></pre></figure>
 </div>
 </section>
 

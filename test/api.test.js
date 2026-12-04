@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:http';
 import vercelHandler from '../api/index.js';
-import { createApp } from '../src/server.js';
+import { CANONICAL_SHOWCASE, createApp, showcaseUrl } from '../src/server.js';
 import { today } from '../src/calendar.js';
 
 test('today uses the requested timezone at a day boundary', () => {
@@ -40,14 +40,21 @@ test('HTTP API contract', async (t) => {
   assert.equal((await get('/health', { method: 'HEAD' })).status, 200);
   assert.equal((await get('/health', { method: 'OPTIONS' })).status, 204);
   assert.equal((await get('/preview')).status, 200);
+  const preview = await get('/preview');
+  assert.match(preview.headers.get('content-type'), /text\/html/);
+  assert.match(await preview.text(), /href="https:\/\/songhaifan\.github\.io\/frankie-owspace-api\/"/);
+  // One human-facing API page: /docs is only a compatibility redirect to the Pages showcase.
   const index = await (await get('/')).json();
-  assert.equal(index.docs, '/docs');
-  const docs = await get(index.docs);
-  assert.equal(docs.status, 200);
-  assert.match(docs.headers.get('content-type'), /text\/html/);
-  assert.match(await docs.text(), /把单向历/);
-  assert.equal((await get('/docs/')).status, 200);
-  assert.equal(await (await get('/docs', { method: 'HEAD' })).text(), '');
+  assert.equal(index.docs, CANONICAL_SHOWCASE);
+  for (const path of ['/docs', '/docs/']) {
+    for (const method of ['GET', 'HEAD']) {
+      const docs = await get(path, { method, redirect: 'manual' });
+      assert.equal(docs.status, 302, `${method} ${path}`);
+      assert.equal(docs.headers.get('location'), CANONICAL_SHOWCASE);
+      assert.equal(await docs.text(), '');
+    }
+  }
+  assert.equal((await get('/docs/index.html')).status, 404);
   const spec = await (await get('/openapi.json')).json();
   assert.ok(spec.paths['/api/v1/calendar/{date}']);
 });
@@ -155,4 +162,52 @@ test('hosted images use archive URLs and retain image provenance', async (t) => 
   const other = await (await fetch(base + '2099-12-30')).json();
   assert.equal(other.availability, 'unverified');
   assert.match(other.imageUrl, /^https:\/\/wsrv\.nl/);
+});
+
+test('showcase redirect target is configurable but never loops back to /docs', () => {
+  assert.equal(CANONICAL_SHOWCASE, 'https://songhaifan.github.io/frankie-owspace-api/');
+  assert.equal(showcaseUrl(undefined), CANONICAL_SHOWCASE);
+  assert.equal(showcaseUrl('http://localhost:4314/'), 'http://localhost:4314/');
+  for (const bad of ['http://localhost:4313/docs', 'http://localhost:4313/docs/', '/docs', 'javascript:alert(1)', 'nonsense']) {
+    assert.equal(showcaseUrl(bad), CANONICAL_SHOWCASE, bad);
+  }
+});
+
+test('Pages showcase is the single API page: Frankie API | Calendar lockup, in-page navigation, runnable examples', async (t) => {
+  const { readFile, access } = await import('node:fs/promises');
+  try { execFileSync('python3', ['--version']); } catch { return t.skip('python3 unavailable'); }
+  await assert.rejects(access(new URL('../docs/index.html', import.meta.url)), 'the duplicate /docs page is gone');
+  const out = await mkdtemp(join(tmpdir(), 'owspace-pages-'));
+  t.after(() => rm(out, { recursive: true, force: true }));
+  const footer = join(out, 'footer.html');
+  await writeFile(footer, '<!-- series-footer:start --><p>Frankie</p><!-- series-footer:end -->');
+  execFileSync('python3', [fileURLToPath(new URL('../site/build.py', import.meta.url)), '--out', join(out, 'site'), '--footer', footer]);
+  const signature = await readFile(new URL('../site/frankie-signature.svg', import.meta.url), 'utf8');
+  const path = (html) => html.match(/<path d="([^"]+)"/)[1];
+  const preview = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  for (const page of ['index.html', 'zh/index.html']) {
+    const html = await readFile(join(out, 'site', page), 'utf8');
+    const header = html.match(/<header class="masthead">[\s\S]*?<\/header>/)[0];
+    const lockup = header.match(/<a class="lockup"[\s\S]*?<\/a>/)[0];
+    assert.match(lockup, /aria-label="Frankie API · Calendar"/, 'one accessible name for the whole lockup');
+    assert.equal((header.match(/aria-label="Frankie API/g) || []).length, 1, page);
+    assert.equal((header.match(/Calendar/g) || []).length, 2, 'Calendar named once visually and once in the label, both in the lockup');
+    // One line: signature, API, one divider, then the product; no divider between the signature and API.
+    const order = ['<svg class="sig"', 'class="lockup-api"', 'class="lockup-rule"', 'class="lockup-product"'].map((m) => lockup.indexOf(m));
+    assert.ok(order.every((i, n) => i > (order[n - 1] ?? -1)), 'signature, API, divider, product in that order');
+    assert.equal((lockup.match(/lockup-rule/g) || []).length, 1, 'exactly one divider');
+    assert.match(lockup, /<span class="lockup-product" aria-hidden="true">Calendar<\/span><\/a>$/);
+    assert.doesNotMatch(header, /product-tab|aria-current/, 'no separate product tab row');
+    assert.doesNotMatch(header, /Tarot|Stock|OWSPACE Archive|role="tablist"/, 'no other products and no second product name in the header');
+    assert.match(html, /<p class="brand" translate="no">OWSPACE Archive<\/p><h1 id="title">/, 'product identity kept above the title');
+    assert.equal(path(header), path(signature), 'inline signature drifted from site/frankie-signature.svg');
+    assert.doesNotMatch(html, /\/docs\b/, `${page} links no second docs page`);
+    assert.match(header, /href="#integrate"/);
+    for (const id of ['console', 'integrate']) assert.match(html, new RegExp(`id="${id}"`));
+    assert.match(html, /class="leaves"/, 'collage kept');
+    assert.match(html, /fetch\('https:\/\/owspace-api\.songhai\.site\/api\/v1\/calendar\/today\?timezone=Asia\/Shanghai'\)/);
+    assert.match(html, /&lt;img src="https:\/\/owspace-api\.songhai\.site\/api\/v1\/calendar\/today\/image\?timezone=Asia%2FShanghai"/);
+  }
+  assert.doesNotMatch(preview, /Frankie API/, 'the /preview reader keeps its own product masthead');
+  assert.match(preview, /Made by Songhai Fan/);
 });
