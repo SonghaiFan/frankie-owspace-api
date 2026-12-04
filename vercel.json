@@ -9,7 +9,6 @@
         "includeFiles": [
           "data/calendar-text.json",
           "data/calendar-images.json",
-          "docs/index.html",
           "index.html",
           "openapi.json"
         ]

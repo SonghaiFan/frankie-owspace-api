@@ -20,15 +20,23 @@ p{margin:0 0 1em}
 .skip{position:absolute;top:-100px;left:16px;z-index:10;background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:12px}.skip:focus{top:12px}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
-/* Masthead: sits on the hero's black table */
-.masthead{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;color:var(--on-dark);--focus:var(--on-dark)}
-.brand{font-weight:600;text-decoration:none;white-space:nowrap;letter-spacing:-.005em}
-.masthead nav{display:flex;gap:24px;font-size:14px}
-.masthead nav a{text-decoration:none;color:var(--dark-muted);padding:12px 0}.masthead nav a:hover{color:var(--on-dark)}
+/* Masthead: sits on the hero's black table. One Frankie API lockup on one line (the shared handwritten signature at
+   72px tight against widely tracked API, a 16px one-pixel muted divider, then this product, Calendar), with the page's
+   own sections on the right. The OWSPACE Archive name sits above the hero title. */
+.masthead{position:absolute;inset:0 0 auto;z-index:3;color:var(--on-dark);--focus:var(--on-dark)}
+.mast-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+.lockup{display:inline-flex;align-items:center;flex:none;white-space:nowrap;color:var(--on-dark);text-decoration:none}
+.lockup .sig{display:block;flex:none;width:72px;height:auto}
+.lockup-api{margin-left:8px;margin-right:-.3em;font-size:10px;line-height:1;font-weight:500;letter-spacing:.3em;color:var(--dark-muted)}
+.lockup-rule{display:block;flex:none;width:1px;height:16px;margin:0 14px;background:#6b6b6b}
+.lockup-product{font-size:13px;line-height:1;font-weight:600;letter-spacing:.06em;color:var(--on-dark)}
+.mast-row nav{display:flex;gap:24px;font-size:14px}
+.mast-row nav a{text-decoration:none;color:var(--dark-muted);padding:12px 0;white-space:nowrap}.mast-row nav a:hover{color:var(--on-dark)}
+.brand{margin:0 0 14px;font-size:15px;line-height:1.4;font-weight:600;letter-spacing:-.005em;color:var(--dark-muted);text-shadow:0 2px 16px rgba(0,0,0,.8)}
 
 /* Hero: real leaves on a black table, cropped by every edge; the light page cuts in below */
 .hero{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:flex-end;min-height:clamp(560px,calc(100svh - 96px),940px);padding:120px 0 72px;background:var(--table);color:var(--on-dark);--focus:var(--on-dark)}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#000 0,rgba(0,0,0,.85) 72px,rgba(0,0,0,0) 160px),linear-gradient(0deg,#000 0,rgba(0,0,0,.88) 22%,rgba(0,0,0,0) 50%),linear-gradient(90deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.5) 28%,rgba(0,0,0,0) 50%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#000 0,rgba(0,0,0,.85) var(--top,72px),rgba(0,0,0,0) calc(var(--top,72px) + 88px)),linear-gradient(0deg,#000 0,rgba(0,0,0,.88) 22%,rgba(0,0,0,0) 50%),linear-gradient(90deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.5) 28%,rgba(0,0,0,0) 50%)}
 .leaves{position:absolute;inset:0;z-index:-2;pointer-events:none;--w:248px;--g:28px;--x:63%;--y:48%}
 .sheet{position:absolute;left:var(--x);top:var(--y);display:flex;align-items:center;gap:var(--g);transform:translate(-50%,-50%) rotate(-24deg)}
 /* Endless drift: a column holds three copies of its leaves, so moving it by one copy (P = (100% + gap) / 3) loops seamlessly.
@@ -95,6 +103,14 @@ pre{margin:0;flex:1;min-width:0;font-size:12.5px;line-height:1.65;white-space:pr
 .shot figcaption{font-size:12px;color:var(--faint);margin-top:8px}
 .note{font-size:13px;color:var(--muted)}
 
+/* Integrate: the two copy-ready integrations (fetch JSON, embed /image), the only usage docs besides the console */
+.integrate{margin-top:128px;scroll-margin-top:16px}
+.integrate-head h2{margin:0 0 8px;font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.015em}
+.integrate-head p{margin:0 0 32px;max-width:40em;color:var(--muted);text-wrap:pretty}
+.snippets{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px}
+.snippets figure{margin:0;min-width:0;background:var(--tint);padding:16px 22px 20px}
+.snippets figcaption{font:12.5px/1.6 var(--mono);color:var(--muted);margin-bottom:10px}
+
 /* Reader: the second entry point, presented by its own screenshot */
 .reader{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:center;margin-top:128px}
 .reader h2{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.015em;margin:0 0 12px}
@@ -110,10 +126,10 @@ pre{margin:0;flex:1;min-width:0;font-size:12.5px;line-height:1.65;white-space:pr
 .notes p{margin:0 0 .6em;text-wrap:pretty}
 .notes code{font-size:.92em}
 
-@media(max-width:900px){.console-grid{grid-template-columns:1fr;gap:32px}.leaves{--w:200px;--g:22px;--x:62%;--y:46%}.reader{grid-template-columns:1fr;gap:24px;margin-top:96px}.reader-shot{justify-self:start}}
+@media(max-width:900px){.console-grid{grid-template-columns:1fr;gap:32px}.leaves{--w:200px;--g:22px;--x:62%;--y:46%}.reader{grid-template-columns:1fr;gap:24px;margin-top:96px}.integrate{margin-top:96px}.snippets{grid-template-columns:1fr}.reader-shot{justify-self:start}}
 @media(max-width:560px){
  .masthead,main>section:not(.hero){width:calc(100% - 32px)}
- .masthead{min-height:60px}.masthead nav{gap:16px}.brand{font-size:15px}
+ .mast-row{min-height:60px}.mast-row nav{gap:16px}
  .hero{padding:96px 0 40px;min-height:clamp(540px,calc(100svh - 72px),760px)}
  .leaves{--w:clamp(124px,40vw,168px);--g:14px;--x:50%;--y:38%}
  .hero::after{background:linear-gradient(var(--table) 0,rgba(0,0,0,.85) var(--top,64px),rgba(0,0,0,0) calc(var(--top,64px) + 64px)),linear-gradient(0deg,var(--table) 0,rgba(0,0,0,.92) 30%,rgba(0,0,0,0) 54%)}
@@ -123,6 +139,11 @@ pre{margin:0;flex:1;min-width:0;font-size:12.5px;line-height:1.65;white-space:pr
  .meta{padding:14px 16px 0}.body{flex-direction:column;padding:12px 16px 16px}.shot{max-width:200px}
  pre{max-height:360px}
  .notes{margin:80px 0 48px}
+ .snippets figure{padding:12px 16px 16px}
 }
-@media(max-width:350px){.hero{--top:92px}.masthead{flex-wrap:wrap;gap:0;padding:8px 0}.masthead nav{gap:14px}.hero-cta{flex-direction:column}}
+/* Below 460px the lockup and the three section links no longer share a row. The lockup, Calendar included, keeps its
+   own row; the section links move beneath it, never breaking a label */
+@media(max-width:459px){.hero{--top:100px;padding-top:132px}.mast-row{flex-direction:column;align-items:flex-start;gap:0}
+ .lockup{min-height:56px}.mast-row nav{gap:16px;font-size:13px}.mast-row nav a{padding:4px 0 10px}}
+@media(max-width:350px){.hero-cta{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.col{animation:none}.col:nth-child(2){transform:translateY(calc((100% + var(--g)) / 24))}}

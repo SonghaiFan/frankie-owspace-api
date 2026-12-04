@@ -7,7 +7,16 @@ import { archivedImage } from './image-archive.js';
 
 const specUrl = new URL('../openapi.json', import.meta.url);
 const previewUrl = new URL('../index.html', import.meta.url);
-const docsUrl = new URL('../docs/index.html', import.meta.url);
+// The one human-facing API page is the GitHub Pages showcase. /docs stays only as a compatibility redirect
+// to it; SHOWCASE_URL may point a self-hosted or local instance elsewhere (never back at /docs, which would loop).
+export const CANONICAL_SHOWCASE = 'https://songhaifan.github.io/frankie-owspace-api/';
+export function showcaseUrl(value = process.env.SHOWCASE_URL) {
+  try {
+    const url = new URL(value);
+    if (/^https?:$/.test(url.protocol) && !/^\/docs(\/|$)/.test(url.pathname)) return url.href;
+  } catch {}
+  return CANONICAL_SHOWCASE;
+}
 
 export async function handleRequest(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -32,9 +41,13 @@ export async function handleRequest(req, res) {
         attribution: 'Calendar content and images belong to OWSPACE (单向空间).',
         archive: 'Uses hosted calendar files where indexed, with upstream links for other dates.',
         endpoints: ['/api/v1/calendar/today', '/api/v1/calendar/YYYY-MM-DD', '/api/v1/calendar/YYYY-MM-DD/image'],
-        docs: '/docs', openapi: '/openapi.json', preview: '/preview',
+        docs: showcaseUrl(), openapi: '/openapi.json', preview: '/preview',
       });
-      if (url.pathname === '/docs' || url.pathname === '/docs/') return send(200, await readFile(docsUrl, 'utf8'), 'text/html; charset=utf-8');
+      if (url.pathname === '/docs' || url.pathname === '/docs/') {
+        // 302, not 301: the target is configurable per deployment and must not stick in browser caches.
+        res.writeHead(302, { Location: showcaseUrl() });
+        return res.end();
+      }
       if (url.pathname === '/openapi.json') return send(200, await readFile(specUrl, 'utf8'));
       if (url.pathname === '/preview') return send(200, await readFile(previewUrl, 'utf8'), 'text/html; charset=utf-8');
       const match = /^\/api\/v1\/calendar\/([^/]+)(\/image|\/text)?$/.exec(url.pathname);
