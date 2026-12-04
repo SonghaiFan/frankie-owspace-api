@@ -3,7 +3,7 @@
   "info": {
     "title": "OWSPACE Archive",
     "version": "1.0.0",
-    "description": "Integrate OWSPACE (单向历) calendar images into your own app using date metadata and image redirects. Self-hostable, read-only API; /preview is an integration demo. Image links are generated without upstream availability verification. The text endpoint reads an optional precomputed OCR archive. Calendar content and images belong to OWSPACE (单向空间). This is a non-profit, unofficial project maintained by community enthusiasts. Please support the official OWSPACE calendar: https://www.owspace.com/calendar.html"
+    "description": "Integrate OWSPACE (单向历) calendar images into your own app using date metadata and image redirects. Self-hostable, read-only API; /preview is an integration demo. Archived dates link to hosted images. Upstream links for other dates are unverified. The text endpoint reads an optional precomputed OCR archive. Calendar content and images belong to OWSPACE (单向空间). This is a non-profit, unofficial project maintained by community enthusiasts. Please support the official OWSPACE calendar: https://www.owspace.com/calendar.html"
   },
   "paths": {
     "/api/v1/calendar/today": {
@@ -22,7 +22,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Generated image links; upstream availability is not checked",
+            "description": "Image links and archive provenance when available",
             "content": {
               "application/json": {
                 "schema": {
@@ -85,7 +85,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Generated image links; upstream availability is not checked",
+            "description": "Image links and archive provenance when available",
             "content": {
               "application/json": {
                 "schema": {
@@ -134,7 +134,7 @@
     },
     "/api/v1/calendar/{date}/text": {
       "get": {
-        "summary": "Get calendar text and review status",
+        "summary": "Get calendar text",
         "parameters": [
           {
             "name": "date",
@@ -174,40 +174,16 @@
     "schemas": {
       "CalendarText": {
         "type": "object",
-        "required": ["date", "motto", "quote", "author", "source", "imageUrl", "attribution", "review"],
+        "required": ["date", "motto", "quote", "author", "source", "imageUrl"],
+        "additionalProperties": false,
         "properties": {
           "date": { "type": "string", "format": "date" },
           "motto": { "type": "string", "nullable": true },
           "quote": { "type": "string", "nullable": true },
           "author": { "type": "string", "nullable": true },
           "source": { "type": "string", "nullable": true },
-          "imageUrl": { "type": "string", "format": "uri" },
-          "attribution": { "type": "string" },
-          "review": {
-            "type": "object",
-            "required": ["dateStatus", "fields"],
-            "properties": {
-              "dateStatus": {
-                "type": "string",
-                "enum": ["visual_match", "ocr_date_match", "ocr_date_partial", "no_printed_date_evidence"]
-              },
-              "fields": {
-                "type": "object",
-                "required": ["motto", "quote", "author", "source"],
-                "properties": {
-                  "motto": { "$ref": "#/components/schemas/TextFieldStatus" },
-                  "quote": { "$ref": "#/components/schemas/TextFieldStatus" },
-                  "author": { "$ref": "#/components/schemas/TextFieldStatus" },
-                  "source": { "$ref": "#/components/schemas/TextFieldStatus" }
-                }
-              }
-            }
-          }
+          "imageUrl": { "type": "string", "format": "uri" }
         }
-      },
-      "TextFieldStatus": {
-        "type": "string",
-        "enum": ["visually_transcribed", "visually_absent", "ocr_agreement", "ocr_candidate", "needs_review", "missing", "layout_review_required"]
       },
       "Calendar": {
         "type": "object",
@@ -244,7 +220,23 @@
             "type": "string"
           },
           "availability": {
-            "type": "string"
+            "type": "string",
+            "enum": ["archived", "unverified"]
+          },
+          "imageKind": {
+            "type": "string",
+            "enum": ["original", "recreated", "restored"],
+            "description": "Present for images served from the local archive."
+          },
+          "imageSourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Source of the archived image or reference for a recreated page."
+          },
+          "imageReferenceDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Calendar page used as a layout reference for a recreated or restored image."
           }
         }
       }

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { calendar, today } from './calendar.js';
 import { calendarText } from './text.js';
+import { archivedImage } from './image-archive.js';
 
 const specUrl = new URL('../openapi.json', import.meta.url);
 const previewUrl = new URL('../index.html', import.meta.url);
@@ -29,7 +30,7 @@ export async function handleRequest(req, res) {
         maintenance: 'A non-profit, unofficial project maintained by community enthusiasts.',
         officialCalendar: 'https://www.owspace.com/calendar.html',
         attribution: 'Calendar content and images belong to OWSPACE (单向空间).',
-        archive: 'A separate local archive script is included; archived files are not served by this API.',
+        archive: 'Uses hosted calendar files where indexed, with upstream links for other dates.',
         endpoints: ['/api/v1/calendar/today', '/api/v1/calendar/YYYY-MM-DD', '/api/v1/calendar/YYYY-MM-DD/image'],
         docs: '/docs', openapi: '/openapi.json', preview: '/preview',
       });
@@ -47,12 +48,22 @@ export async function handleRequest(req, res) {
       } catch {
         return send(400, { error: { code: 'INVALID_INPUT', message: 'Use a valid YYYY-MM-DD date and an IANA timezone (for today).' } });
       }
+      const image = await archivedImage(result.date);
+      if (image) {
+        result.imageUrl = image.url;
+        result.availability = 'archived';
+        result.imageKind = image.kind;
+        result.imageSourceUrl = image.sourceUrl ?? result.sourceUrl;
+        if (image.referenceDate) result.imageReferenceDate = image.referenceDate;
+      }
       if (match[2] === '/text') {
         res.setHeader('Cache-Control', 'no-store');
-        const { status, body } = await calendarText(result);
+        const { status, body } = image?.text
+          ? { status: 200, body: { date: result.date, ...image.text, imageUrl: result.imageUrl } }
+          : await calendarText(result);
         return send(status, body);
       }
-      res.setHeader('Cache-Control', match[1] === 'today' ? 'no-cache' : 'public, max-age=86400');
+      res.setHeader('Cache-Control', match[1] === 'today' || !image ? 'no-cache' : 'public, max-age=86400');
       if (match[2]) {
         res.writeHead(302, { Location: result.imageUrl });
         return res.end();

@@ -14,7 +14,7 @@
 curl -s 'https://owspace-api.songhai.site/api/v1/calendar/2025-01-01'
 ```
 
-返回 `date`、`sourceUrl`、`imageUrl`（wsrv.nl WebP 代理）与 `attribution`。`/api/v1/calendar/today?timezone=Asia/Shanghai` 按 IANA 时区取当天；`/api/v1/calendar/YYYY-MM-DD/image` 302 重定向到图片。无效日期或时区返回 `400 INVALID_INPUT`。元数据不请求上游，响应标注 `availability: "unverified"`——日期有效不代表图片已发布，缺失或未来日期可能在图片代理处 404。
+返回 `date`、`sourceUrl`、`imageUrl` 与 `attribution`。配置了静态图库时，收录日期返回 `availability: "archived"`、`imageKind`（`original`、`recreated` 或 `restored`）和 `imageSourceUrl`。其他日期返回原有图片代理链接。`/api/v1/calendar/today?timezone=Asia/Shanghai` 按 IANA 时区取当天；`/api/v1/calendar/YYYY-MM-DD/image` 302 重定向到图片。无效日期或时区返回 `400 INVALID_INPUT`。对于图库之外的日期，元数据不请求上游，响应标注 `availability: "unverified"`——日期有效不代表图片已发布，缺失或未来日期可能在图片代理处 404。
 
 [在线控制台试一试](https://songhaifan.github.io/frankie-owspace-api/) · [OpenAPI](https://owspace-api.songhai.site/openapi.json)
 
@@ -44,7 +44,7 @@ curl -s 'http://127.0.0.1:3000/api/v1/calendar/2022-05-13/text'
 
 默认读取本地 `data/calendar-text.json`，也可用 `OWSPACE_TEXT_FILE` 指定其他导出文件。文件载入后在进程内复用，更换档案后重启服务。Git 排除本地档案；发布文字 API 时，从包含获准公开的 `data/calendar-text.json` 的发布目录执行 Vercel CLI 部署。Git 自动部署无法读取本地导出文件。
 
-响应含 `date`、`motto`（宜忌）、`quote`、`author`、`source`、`imageUrl`、`attribution` 和 `review`。缺失或暂停使用的字段为 `null`。`review.dateStatus` 反映印面日期核对状态，`review.fields` 标明各字段是目视转录、OCR 候选或仍需复核。两次 OCR 一致也可能有误。
+响应含 `date`、`motto`（宜忌）、`quote`（摘抄）、`author`（作者）、`source`（出处）和 `imageUrl`（图片链接）。缺失或暂停使用的文字字段为 `null`。
 
 日期无效返回 `400 INVALID_INPUT`。该日无可用文字返回 `404 TEXT_NOT_FOUND`，印面日期冲突或不明确返回 `409 TEXT_DATE_UNCERTAIN`，实例缺少可读档案返回 `503 TEXT_UNAVAILABLE`。
 
@@ -105,3 +105,14 @@ curl -s 'http://127.0.0.1:3000/api/v1/calendar/2022-05-13/text'
 <!-- series-footer:end -->
 
 <p align="right"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/brand/signature-dark.svg"><img src=".github/brand/signature-light.svg" width="90" alt="Frankie"></picture></p>
+
+### 静态图片部署
+
+从本地原图目录与带有 PNG provenance 元数据的复刻目录构建，生成静态文件和 API 查找索引。
+
+```sh
+python3 scripts/prepare-image-archive.py /path/to/images /path/to/generated
+npx --yes wrangler@4.171.0 deploy
+```
+
+将 `OWSPACE_IMAGE_BASE` 设置为 Wrangler 输出的公网 URL。部署 Node API 时保留生成的 `data/calendar-images.json`。更新图库时，先上传静态文件，再用同一批次的索引部署 API。
